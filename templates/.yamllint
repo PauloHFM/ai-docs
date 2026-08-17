@@ -1,0 +1,12 @@
+# Matches the repo's prose width; the rest is yamllint's default.
+extends: default
+
+rules:
+  line-length:
+    max: 100
+  # `---` adds nothing to single-document config files.
+  document-start: disable
+  # GitHub Actions' `on:` key parses as boolean true under YAML 1.1. Actions'
+  # own parser handles it, and quoting it is non-idiomatic, so allow bare keys.
+  truthy:
+    check-keys: false

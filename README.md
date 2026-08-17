@@ -1,0 +1,101 @@
+# ai-docs
+
+The single source of truth for how AI collaborates across all of my repos.
+
+Everything lives **visibly in each repo** — never in `.claude/` or another tool-specific
+folder. Any human and any model sees the same context.
+
+## What's here
+
+The two top directories name *install behavior*, not topic — that is the whole layout:
+
+```
+core/       VENDORED — copied byte-identical into every repo, refreshed on every sync,
+            never hand-edited downstream. Only two files qualify:
+  AGENTS.md         the universal rules
+  DELEGATION.md     how to run mechanical work on a cheaper model
+templates/  SEEDED — copied once if absent, then owned and edited by that repo
+  AGENTS.local.md   repo-specific stack, commands, quirks
+  README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
+  pointer.md        the stub a tool-specific path may hold instead of context
+  examples/         filled-in reference versions (Python)
+scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
+tests/      test_doc_caps.sh, test_install.sh
+install.sh  one-command adoption; re-run it to sync, --check to see drift
+docs/       THIS repo's own doc set — the instances, not the shippable copies
+```
+
+`DESIGN.md`, `MEMORY.md` and the rest aren't in `core/` because they'd be meaningless there:
+you ship a *template* for a decision record, never your own ADRs. Only the two files that go
+out verbatim need a directory that says "do not edit here".
+
+At the root, `AGENTS.md` → `core/AGENTS.md`, `CLAUDE.md` → `AGENTS.md`, and
+`docs/DELEGATION.md` → `../core/DELEGATION.md` are **symlinks**, not copies — this repo eats
+its own standard, and a symlink is the only way its copy cannot drift from what it ships.
+Consuming repos get real files.
+
+## The split that makes this work
+
+| | |
+|---|---|
+| `AGENTS.md` | Universal. Copied verbatim. **Never hand-edited in a project.** Updating it = updating it here and re-copying. |
+| `AGENTS.local.md` | Per-repo. Owned by the project. **Wins on conflict.** |
+
+Keeping the universal part byte-identical everywhere is what makes updates a file copy
+instead of a merge.
+
+## Requirements
+
+`git`, `bash`, and [`pre-commit`](https://pre-commit.com) (`brew install pre-commit`).
+Nothing else: pre-commit installs each hook's own toolchain, so shellcheck, yamllint and
+gitleaks need no separate install. Hooks here avoid `language: docker_image` for that reason.
+
+## Adopting this in a repo
+
+```bash
+~/Documents/repos/ai-docs/install.sh /path/to/repo
+~/Documents/repos/ai-docs/install.sh /path/to/repo --dry-run   # preview first
+~/Documents/repos/ai-docs/install.sh /path/to/repo --check     # drift only, writes nothing
+```
+
+Then fill in `AGENTS.local.md` — the commands table first, it's what gets used every session.
+`templates/examples/AGENTS.local.python.md` is a filled-in reference worth reading first.
+
+The script never commits, and never overwrites a file you own: `AGENTS.md` and the cap script
+are **vendored** (always refreshed), everything else is **seeded** (created only when absent).
+An existing `README.md` is left alone and flagged for a manual merge.
+
+It also ends with **Checks** — the cases where the install succeeds but the standard is not
+actually in force, each found by a real adoption: no git repo (or a git root belonging to a
+parent directory, so commits land elsewhere), an existing `.pre-commit-config.yaml` with no
+caps hook, and tool-specific context paths like `.github/copilot-instructions.md` that
+ADR-000 says may hold a pointer but never context. Warnings only — it never edits them.
+
+**Only create the files the repo will actually use.** All 7 is the default direction, not a
+mandate; skipping one is fine if it's recorded under *Deviations* in `AGENTS.local.md`.
+An empty placeholder is worse than a missing file — it teaches everyone to stop opening files.
+
+## Updating the universal rules
+
+1. Edit `core/AGENTS.md` here, and **bump the version stamp on line 1**.
+2. Re-run `install.sh` against each adopted repo — it refreshes the vendored files and
+   leaves everything else untouched, so it is also the sync path.
+3. Nothing is lost — `--check` proves it before you sync.
+
+Check what version a repo is on, and whether anyone edited a file they shouldn't have:
+
+```bash
+./install.sh /path/to/repo --check    # exits 1 on drift, so CI can run it
+```
+
+It separates two cases that look identical in a diff: **stale** (behind the source version —
+just sync) and **MODIFIED** (same version stamp, different bytes — someone hand-edited a
+vendored file, and syncing would silently destroy their work). Read that one before syncing.
+
+Step 2 is manual today. See [docs/FUTURE.md](docs/FUTURE.md).
+
+## The rules
+
+[core/AGENTS.md](core/AGENTS.md) — one screen, and the only statement of them. It is not
+summarized here on purpose: a second copy is a second thing to keep true, and the one that
+gets read is never the one that got updated.

@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Tests for install.sh — the only code here that can destroy a downstream file.
+# Run: tests/test_install.sh
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT="$ROOT/install.sh"
+TMP="$ROOT/tests/.tmp-install"
+pass=0; fail=0
+
+setup() { rm -rf "$TMP"; mkdir -p "$TMP/repo"; }
+
+# run <args...> — captures output in $out and exit code in $got
+run_install() { out="$(bash "$SCRIPT" "$@" 2>&1)"; got=$?; }
+
+ok()   { printf '\033[32m  ok\033[0m %s\n' "$1"; pass=$((pass+1)); }
+bad()  { printf '\033[31mFAIL\033[0m %s\n' "$1"; printf '%s\n' "${2:-$out}" | sed 's/^/       /'
+         fail=$((fail+1)); }
+
+want_exit() {  # want_exit <name> <expected>
+  if [ "$got" -eq "$2" ]; then ok "$1"; else bad "$1 — exit $got, wanted $2"; fi
+}
+want_out() {   # want_out <name> <substring>
+  if printf '%s' "$out" | grep -q -- "$2"; then ok "$1"; else bad "$1 — output missing: $2"; fi
+}
+
+# --- dry run writes nothing ------------------------------------------------
+setup
+run_install "$TMP/repo" --dry-run
+if [ "$got" -eq 0 ] && [ -z "$(ls -A "$TMP/repo")" ]; then
+  ok "--dry-run writes nothing"
+else
+  bad "--dry-run wrote files or failed" "$(ls -Al "$TMP/repo")"
+fi
+
+# --- a real install lands the whole set ------------------------------------
+setup
+run_install "$TMP/repo"
+want_exit "install exits 0" 0
+missing=""
+for f in AGENTS.md CLAUDE.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
+         docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md \
+         scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
+         .github/workflows/doc-caps.yml; do
+  [ -e "$TMP/repo/$f" ] || missing="$missing $f"
+done
+if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
+if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ]; then
+  ok "cap script is executable"
+else
+  bad "cap script not executable"
+fi
+
+# the installed set must pass its own cap check — templates included
+if ( cd "$TMP/repo" && bash scripts/check-doc-caps.sh >/dev/null 2>&1 ); then
+  ok "freshly installed repo passes its own cap check"
+else
+  bad "fresh install fails check-doc-caps.sh" \
+      "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
+fi
+
+# --- re-run is idempotent and preserves what the repo owns ------------------
+printf '\n## my own notes\n' >> "$TMP/repo/AGENTS.local.md"
+before="$(cat "$TMP/repo/AGENTS.local.md")"
+run_install "$TMP/repo"
+want_exit "re-run exits 0" 0
+want_out  "re-run reports vendored files already current" "already current"
+if [ "$(cat "$TMP/repo/AGENTS.local.md")" = "$before" ]; then
+  ok "re-run keeps a seeded file the repo edited"
+else
+  bad "re-run clobbered AGENTS.local.md"
+fi
+
+# --- vendored files are refreshed, not kept --------------------------------
+printf 'tampered\n' > "$TMP/repo/AGENTS.md"
+run_install "$TMP/repo"
+if cmp -s "$ROOT/core/AGENTS.md" "$TMP/repo/AGENTS.md"; then
+  ok "a vendored file is refreshed from source"
+else
+  bad "AGENTS.md was not re-vendored"
+fi
+
+# --- --check ---------------------------------------------------------------
+run_install "$TMP/repo" --check
+want_exit "--check exits 0 when in sync" 0
+want_out  "--check reports current" "current"
+
+printf 'local edit\n' >> "$TMP/repo/docs/DELEGATION.md"   # same stamp, different bytes
+run_install "$TMP/repo" --check
+want_exit "--check exits 1 on a hand-edited vendored file" 1
+want_out  "--check names the hand edit as MODIFIED" "MODIFIED"
+
+sed -i.bak '1s/ai-docs: [^ ]*/ai-docs: v0/' "$TMP/repo/docs/DELEGATION.md"
+rm -f "$TMP/repo/docs/DELEGATION.md.bak"
+run_install "$TMP/repo" --check
+want_exit "--check exits 1 on an out-of-date vendored file" 1
+want_out  "--check reports it stale, not modified" "stale (v0"
+
+rm -f "$TMP/repo/AGENTS.md"
+run_install "$TMP/repo" --check
+want_out "--check reports a vendored file that is absent" "not installed"
+
+# --check must never write
+setup; run_install "$TMP/repo" --check
+if [ -z "$(ls -A "$TMP/repo")" ]; then
+  ok "--check writes nothing"
+else
+  bad "--check wrote files" "$(ls -Al "$TMP/repo")"
+fi
+
+# --- advisories: the install succeeds, but the standard is not in force -----
+# Each of these was found by the first real adoption, where the install printed
+# success while the caps, the hooks or ADR-000 were quietly not being enforced.
+
+# Every fixture stays inside this repo. That makes the no-git case unreachable on its
+# own — anything under $ROOT has ai-docs as its git root — so GIT_CEILING_DIRECTORIES
+# stops git ascending past the fixture instead of putting files somewhere else.
+setup
+GIT_CEILING_DIRECTORIES="$TMP" run_install "$TMP/repo"
+want_out "warns when the target is not a git repo" "not a git repo"
+
+setup; git -C "$TMP" init -q            # git belongs to the PARENT dir
+run_install "$TMP/repo"
+want_out "warns when the git root is a parent directory" "git root is"
+rm -rf "$TMP/.git"
+
+setup; git -C "$TMP/repo" init -q       # its own repo — nothing to flag
+run_install "$TMP/repo"
+want_out "says nothing when there is nothing to flag" "nothing to flag"
+
+setup; git -C "$TMP/repo" init -q       # existing config without the caps hook
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: x\n        entry: echo\n' \
+  > "$TMP/repo/.pre-commit-config.yaml"
+run_install "$TMP/repo"
+want_out "warns when an existing pre-commit config lacks the caps hook" "no doc-caps hook"
+want_out "prints the hook snippet to paste" "entry: scripts/check-doc-caps.sh"
+if grep -q 'id: x' "$TMP/repo/.pre-commit-config.yaml"; then
+  ok "never edits the repo's own pre-commit config"
+else
+  bad "install modified .pre-commit-config.yaml"
+fi
+
+setup; git -C "$TMP/repo" init -q       # config that already has the hook
+run_install "$TMP/repo"
+if printf '%s' "$out" | grep -q "no doc-caps hook"; then
+  bad "warned about a seeded config that already has the hook"
+else
+  ok "no warning when the seeded config already has the hook"
+fi
+
+setup; git -C "$TMP/repo" init -q       # tool-specific context path
+mkdir -p "$TMP/repo/.github"
+printf '# hidden context\n' > "$TMP/repo/.github/copilot-instructions.md"
+run_install "$TMP/repo"
+want_out "flags a tool-specific context file" "tool-specific context path"
+want_out "points at the pointer template" "templates/pointer.md"
+
+setup; git -C "$TMP/repo" init -q
+printf 'rules\n' > "$TMP/repo/.cursorrules"
+run_install "$TMP/repo"
+want_out "flags .cursorrules too" "\.cursorrules is a tool-specific"
+
+# --- guard rails -----------------------------------------------------------
+run_install "$ROOT"
+want_exit "refuses to install into ai-docs itself" 2
+want_out  "explains the refusal" "refusing to install into ai-docs itself"
+
+run_install "$TMP/does-not-exist"
+want_exit "rejects a missing target" 2
+
+run_install "$TMP/repo" --bogus
+want_exit "rejects an unknown flag" 2
+
+# --- a failed write must not report success --------------------------------
+setup; chmod 500 "$TMP/repo"
+run_install "$TMP/repo"
+chmod 700 "$TMP/repo"
+want_exit "aborts on a failed write instead of reporting success" 1
+
+rm -rf "$TMP"
+printf '\n%d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]

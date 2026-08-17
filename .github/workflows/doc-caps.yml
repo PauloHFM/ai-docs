@@ -1,0 +1,25 @@
+# ai-docs' own CI. The shippable version is templates/github-workflows/doc-caps.yml;
+# this one differs deliberately by also running the cap script's test suite, which
+# only exists here.
+#
+# This is the copy of the cap check that CANNOT be skipped. Pre-commit runs the same
+# script locally, but `git commit --no-verify` bypasses it — so the local hook is a
+# convenience and this is the enforcement. Mark this check as required on the branch.
+name: doc caps
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  doc-caps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Documentation caps (AGENTS.md §4)
+        run: bash scripts/check-doc-caps.sh
+      - name: Cap-script test suite
+        run: bash tests/test_doc_caps.sh
+      - name: Installer test suite
+        run: bash tests/test_install.sh

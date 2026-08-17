@@ -1,0 +1,42 @@
+# ai-docs runs the gates it ships. Fast only — seconds, not minutes.
+# Hooks may FAIL, never rewrite docs.
+repos:
+  - repo: local
+    hooks:
+      - id: doc-caps
+        name: documentation caps (AGENTS.md §4)
+        entry: scripts/check-doc-caps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: doc-caps-tests
+        name: check-doc-caps.sh test suite
+        entry: tests/test_doc_caps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: install-tests
+        name: install.sh test suite
+        entry: tests/test_install.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+  # shellcheck-py, not koalaman/shellcheck-precommit: the latter is a docker_image
+  # hook and needs a running Docker daemon. This one bundles the binary via pip.
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks

@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# Adopt the ai-docs standard into a repo.
+#
+#   ./install.sh [target-repo] [--dry-run|--check]
+#
+# Safe to re-run: this is also the sync path. AGENTS.md is vendored and always
+# refreshed; every other file is seeded only when missing, so nothing you own is
+# ever overwritten.
+#
+#   --dry-run   show what a sync would do, write nothing
+#   --check     report drift only: version behind, or hand-edited. Exit 1 if either.
+set -uo pipefail
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+DRY=0
+CHECK=0
+TARGET=""
+
+# One list, used by both the install path and --check, so they can never disagree
+# about which files are vendored.  from|to
+VENDORED='core/AGENTS.md|AGENTS.md
+core/DELEGATION.md|docs/DELEGATION.md
+scripts/check-doc-caps.sh|scripts/check-doc-caps.sh'
+
+# version stamp from line 1, empty for files that carry none
+stamp() { sed -n '1s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null; }
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY=1 ;;
+    --check) CHECK=1 ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) printf 'unknown flag: %s\n' "$arg" >&2; exit 2 ;;
+    *)  TARGET="$arg" ;;
+  esac
+done
+TARGET="${TARGET:-$PWD}"
+
+[ -d "$TARGET" ] || { printf 'no such directory: %s\n' "$TARGET" >&2; exit 2; }
+TARGET="$(cd "$TARGET" && pwd)"
+
+if [ "$TARGET" = "$SRC" ]; then
+  printf 'refusing to install into ai-docs itself — it already follows the standard,\n' >&2
+  printf 'and its AGENTS.md is a symlink into core/ that this would clobber.\n' >&2
+  exit 2
+fi
+
+version="$(stamp "$SRC/core/AGENTS.md")"
+
+# --check: report drift, write nothing. The case that matters is a vendored file that
+# was hand-edited downstream — a plain sync overwrites it silently and without asking.
+if [ "$CHECK" -eq 1 ]; then
+  printf 'ai-docs %s (source) vs %s\n\n' "${version:-unknown}" "$TARGET"
+  drift=0
+  while IFS='|' read -r from to; do
+    [ -n "$from" ] || continue
+    if [ ! -f "$TARGET/$to" ]; then
+      printf '  ?  %s — not installed\n' "$to"; drift=1
+    elif cmp -s "$SRC/$from" "$TARGET/$to"; then
+      printf '  =  %s — current\n' "$to"
+    else
+      src_v="$(stamp "$SRC/$from")"; dst_v="$(stamp "$TARGET/$to")"
+      if [ -n "$src_v" ] && [ "$src_v" = "$dst_v" ]; then
+        printf '  !  %s — MODIFIED at %s. A sync would overwrite this; diff it first.\n' "$to" "$dst_v"
+      else
+        printf '  ^  %s — stale (%s -> %s), re-run without --check\n' \
+          "$to" "${dst_v:-unstamped}" "${src_v:-unstamped}"
+      fi
+      drift=1
+    fi
+  done <<EOF
+$VENDORED
+EOF
+  [ "$drift" -eq 0 ] && printf '\nup to date\n' || printf '\ndrift found\n'
+  exit "$drift"
+fi
+
+printf 'ai-docs %s -> %s\n' "${version:-unknown}" "$TARGET"
+[ "$DRY" -eq 1 ] && printf '(dry run — nothing will be written)\n'
+printf '\n'
+
+vendored=0; seeded=0; kept=0
+
+# Abort on a failed write. Without this a read-only target still reports "6 created".
+run() {
+  [ "$DRY" -eq 1 ] && return 0
+  "$@" || { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
+}
+
+# vendor: always refreshed, never hand-edited downstream
+vendor() {
+  local from="$1" to="$2"
+  if [ -f "$TARGET/$to" ] && cmp -s "$from" "$TARGET/$to"; then
+    printf '  =  %s (already current)\n' "$to"; return
+  fi
+  run cp "$from" "$TARGET/$to"
+  printf '  ^  %s (vendored)\n' "$to"; vendored=$((vendored+1))
+}
+
+# seed: create only when absent
+seed() {
+  local from="$1" to="$2"
+  if [ -e "$TARGET/$to" ]; then
+    printf '  .  %s (kept yours)\n' "$to"; kept=$((kept+1)); return
+  fi
+  run cp "$from" "$TARGET/$to"
+  printf '  +  %s\n' "$to"; seeded=$((seeded+1))
+}
+
+run mkdir -p "$TARGET/docs/archive" "$TARGET/scripts" "$TARGET/.github/workflows"
+
+while IFS='|' read -r from to; do
+  [ -n "$from" ] || continue
+  vendor "$SRC/$from" "$to"
+done <<EOF
+$VENDORED
+EOF
+run chmod +x "$TARGET/scripts/check-doc-caps.sh"
+
+seed "$SRC/templates/AGENTS.local.md"        "AGENTS.local.md"
+seed "$SRC/templates/ARCHITECTURE.md"        "docs/ARCHITECTURE.md"
+seed "$SRC/templates/DESIGN.md"              "docs/DESIGN.md"
+seed "$SRC/templates/MEMORY.md"              "docs/MEMORY.md"
+seed "$SRC/templates/TODO.md"                "docs/TODO.md"
+seed "$SRC/templates/FUTURE.md"              "docs/FUTURE.md"
+seed "$SRC/templates/.pre-commit-config.yaml" ".pre-commit-config.yaml"
+seed "$SRC/templates/.yamllint"              ".yamllint"
+seed "$SRC/templates/github-workflows/doc-caps.yml" ".github/workflows/doc-caps.yml"
+
+if [ -e "$TARGET/CLAUDE.md" ]; then
+  printf '  .  CLAUDE.md (kept yours)\n'; kept=$((kept+1))
+else
+  run ln -s AGENTS.md "$TARGET/CLAUDE.md"
+  printf '  +  CLAUDE.md -> AGENTS.md\n'; seeded=$((seeded+1))
+fi
+
+if [ -f "$TARGET/README.md" ]; then
+  printf '  !  README.md exists — merge templates/README.md by hand\n'
+else
+  seed "$SRC/templates/README.md" "README.md"
+fi
+
+printf '\n%d vendored, %d created, %d left alone\n' "$vendored" "$seeded" "$kept"
+
+# --- advisories: what the install cannot fix for you ------------------------
+# Each one is a case where the install reports success but the standard is not
+# actually in force. Warn loudly; never edit a file the repo owns.
+warn() { printf '  !  %s\n' "$1"; advisories=$((advisories+1)); }
+advisories=0
+printf '\nChecks:\n'
+
+# 1. no git, or git that belongs to a parent directory (a folder under a $HOME repo
+#    looks initialised and silently commits into the wrong tree)
+top="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$top" ]; then
+  warn "not a git repo — pre-commit and the doc-caps workflow cannot run. Run: git init"
+elif [ "$top" != "$TARGET" ]; then
+  warn "git root is $top, not this directory."
+  printf '     If that is not a deliberate monorepo, this folder is inside another\n'
+  printf '     repo and commits will land there. Run: git init\n'
+fi
+
+# 2. an existing pre-commit config that never runs the caps. This is the one case
+#    where "kept yours" is the wrong outcome, so say so instead of editing it.
+pc="$TARGET/.pre-commit-config.yaml"
+if [ -f "$pc" ] && ! grep -q 'check-doc-caps' "$pc"; then
+  warn ".pre-commit-config.yaml has no doc-caps hook — caps will not run locally."
+  printf '     Add to its repos: list (CI already enforces this; the hook is the\n'
+  printf '     fast local copy):\n\n'
+  sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: doc-caps
+      name: documentation caps (AGENTS.md §4)
+      entry: scripts/check-doc-caps.sh
+      language: script
+      pass_filenames: false
+      always_run: true
+SNIPPET
+  printf '\n'
+fi
+
+# 3. tool-specific context files — ADR-000 says these may hold a pointer, never context
+for p in .github/copilot-instructions.md .cursorrules .cursor/rules .aider.conf.md \
+         .claude/CLAUDE.md .windsurfrules; do
+  [ -e "$TARGET/$p" ] || continue
+  warn "$p is a tool-specific context path (AGENTS.md §3)."
+  printf '     If it holds real context, move that into the doc set, keep the original\n'
+  printf '     in docs/archive/, then replace it with: %s/templates/pointer.md\n' "$SRC"
+done
+
+[ "$advisories" -eq 0 ] && printf '  =  nothing to flag\n'
+
+if [ "$DRY" -eq 0 ]; then
+  printf '\nNext:\n'
+  printf '  1. Fill in AGENTS.local.md — the commands table first, it is used every session.\n'
+  printf '  2. Delete any doc you will not use, and record it under Deviations.\n'
+  printf '     An empty placeholder is worse than a missing file.\n'
+  printf '  3. pre-commit install\n'
+  printf '  4. Mark "doc caps" a required check on the protected branch.\n'
+  printf '  5. Review, then commit. This script never commits.\n'
+fi

@@ -1,0 +1,206 @@
+# DESIGN — decision record for ai-docs
+
+## ADR-000 — All AI context is visible, committed repo files
+
+- **Date:** 2026-08-10
+- **Status:** Accepted
+- **Context:** Every AI tool ships its own hidden context store — `.claude/`, `.cursor/rules`,
+  `.github/copilot-instructions.md`, plus per-tool memory outside the repo entirely. Adopting
+  them fragments the project's knowledge by vendor and hides it from humans.
+- **Options considered:**
+  1. **Use each tool's native location** — pro: zero setup, tools find it automatically /
+     con: context fragments per vendor, is invisible in review, and dies when you switch tools.
+  2. **One visible doc set, tool files as pointers only** — pro: one source of truth, humans
+     and every model read the same thing, survives tool changes / con: needs a symlink or
+     pointer per tool.
+  3. **Both, kept in sync** — pro: native ergonomics / con: two sources of truth is not a
+     source of truth.
+- **Decision:** Option 2. Tool-specific paths may only ever hold a symlink or a pointer.
+- **Why:** Hidden context can't be reviewed in a PR, can't be read by a teammate, and can't be
+  read by a different model. It also silently rots, because nobody opens it. Committed files
+  get reviewed like code, which is the only durable forcing function.
+- **Consequences:** `CLAUDE.md` is a symlink to `AGENTS.md`. Anything a tool wants to store
+  privately must instead be written to the doc set. Stated in `AGENTS.md` header and §3.
+
+## ADR-001 — Vendored `AGENTS.md` + per-repo `AGENTS.local.md`
+
+- **Date:** 2026-08-10
+- **Status:** Accepted
+- **Context:** Every repo needs identical collaboration rules but different stacks, commands,
+  and quirks. The universal half must be updatable across ~10+ repos without manual merging.
+- **Options considered:**
+  1. **Single `AGENTS.md` with a marked repo-specific section** — pro: one file to read /
+     con: the sync step performs surgery on a file humans also edit, guaranteeing conflicts.
+  2. **Vendored universal file + separate local file** — pro: sync is a dumb file copy, zero
+     conflicts, trivial staleness check / con: two files, needs a pointer line.
+  3. **Generate `AGENTS.md` from a YAML config** — pro: strongest consistency /
+     con: a generator to maintain, and editing docs becomes editing YAML.
+- **Decision:** Option 2.
+- **Why:** File-copy sync is the only variant that survives 10+ repos without babysitting
+  merges. The universal file being byte-identical everywhere is the property that makes this
+  work, so it must never be hand-edited in a project.
+- **Consequences:** `core/AGENTS.md` is read-only in consuming repos. Anything repo-specific
+  has to have a home in `AGENTS.local.md`, which wins on conflict.
+
+## ADR-002 — Doc size caps guard two different failure modes
+
+- **Date:** 2026-08-10
+- **Status:** Accepted
+- **Context:** The caps were written as one uniform rule ("never raise"), but the files they
+  cover fail in different ways, and the right response at the limit differs.
+- **Decision:** Two cap families, labeled in the `AGENTS.md` §4 table.
+  - **Rot** (`MEMORY`, `TODO`, `FUTURE`) — grow by append during work; the cap is the only
+    thing forcing pruning.
+  - **Attention** (`AGENTS`, `AGENTS.local`, `ARCHITECTURE`) — edited rarely and deliberately,
+    so rot isn't the risk; length is. Long instruction files get followed selectively.
+- **Why:** A skimmed rule is worse than an absent one — you believe it's in force. That means
+  an attention cap is a *compliance budget*, not a tidiness budget: raising it doesn't buy
+  more obeyed rules, it buys more ignored ones.
+- **Consequences:** Escalation ladder is now explicit — summarize → relocate → split → stop;
+  the cap itself is never an option (see ADR-003). Rot files prune; attention files split.
+
+## ADR-003 — `AGENTS.md` cap set to 200 lines, once, at authoring time
+
+- **Date:** 2026-08-10
+- **Status:** Accepted
+- **Context:** The first draft of `core/AGENTS.md` landed at 156 lines against a 150 cap.
+  Trimming to 150 cost only redundancy — no rule weakened — but left zero headroom, meaning
+  the next genuine addition would arrive as pressure to raise the cap under bad conditions.
+- **Options considered:**
+  1. **Prune to ~130, keep 150** — pro: cap keeps full force / con: another pass over already
+     tight content.
+  2. **Raise to 200** — pro: real headroom now / con: risks setting the precedent that caps
+     move when inconvenient.
+  3. **Keep 150 and split `MEMORY.md` rules out** — pro: removes genuine duplication /
+     con: core file only summarizes the memory contract.
+- **Decision:** Raise to 200 **and** perform the split from option 3.
+- **Why:** The raise is bounded by *when* it happened — during initial authoring, before the
+  file was in use anywhere, with no pending edit to justify. That is the only moment a cap can
+  move without eroding it. The split was worth doing regardless: the `MEMORY.md` rules were
+  written twice, and the template header is the better home because it's what's open when
+  someone is writing an entry.
+- **Consequences:** ~50 lines of headroom instead of a file pinned at its limit. **This was the
+  one and only cap change.** The door is now closed completely: §4 step 4 reads "the cap does
+  not move — not for a good reason, not just this once." A conditional escape clause ("only
+  while authoring") would have been argued into existence again later, since every edit feels
+  like an exception at the time. If 200 is ever hit, the answer is split, permanently.
+
+## ADR-004 — `MEMORY.md` caps the entry, not the file
+
+- **Date:** 2026-08-10
+- **Status:** Accepted (amends ADR-002)
+- **Context:** `MEMORY.md` was capped at 100 lines / ~40 entries as a rot file. But a
+  long-lived project has legitimately learned more than a young one — the cap would
+  eventually force deleting things that are still true and still useful.
+- **Decision:** No file cap. Each entry is capped at 240 characters. Total size is governed by
+  the 6-month lifecycle review (re-date / archive / delete).
+- **Why:** The failure mode being defended against is *low-value entries*, not *many entries*.
+  A per-entry cap targets that directly: if a lesson can't fit on one line, it isn't a gotcha,
+  it's a decision, and it belongs in `DESIGN.md`. A file cap punishes age instead of noise.
+- **Consequences:** Growth is now bounded by pruning discipline rather than a hard number, so
+  the lifecycle review carries more weight than before. If files bloat in practice, the answer
+  is a *staleness report* in CI, not a reinstated cap.
+
+## ADR-005 — `TODO.md` is AI-facing context, not a tracker mirror
+
+- **Date:** 2026-08-10
+- **Status:** Accepted
+- **Context:** For repos using an issue tracker, `TODO.md` risked becoming a second source of
+  truth for committed work — the duplication ADR-000 rejects. But an AI cannot read a tracker:
+  no credentials, no network.
+- **Decision:** The tracker stays the source of truth where one exists. `TODO.md` holds only
+  what the AI needs in front of it, wired in deliberately by a human. It is never a mirror.
+- **Why:** Different content means no drift. A human choosing what to surface is also a
+  useful filter — it forces the work to be stated as a concrete outcome.
+- **Consequences:** `TODO.md` completeness is the human's responsibility; an AI should not
+  assume it reflects everything planned.
+
+## ADR-006 — `MEMORY.md` is also an index; pointers are not duplication
+
+- **Date:** 2026-08-10
+- **Status:** Accepted (amends the "no restatements" rule)
+- **Context:** Routing the borderline cases exposed a conflict. Environment traps belong in
+  `README.md` and rejected approaches belong in `DESIGN.md` — but filing them *only* there
+  means they're never seen mid-task, and get re-learned the expensive way. The original rule
+  banned "restatements of `ARCHITECTURE.md` / `DESIGN.md`", which forbade the fix.
+- **Decision:** Detail goes in the owning doc **and** a one-line pointer goes in `MEMORY.md`.
+  The ban now covers copying the *explanation*, not naming the trap.
+- **Why:** `MEMORY.md` is the file read first and read whole — it's cheap to scan, unlike a
+  300-line `ARCHITECTURE.md`. That makes it the natural index. The line between index and
+  duplication is workable: if an entry is fully understandable without opening the target,
+  it's duplication; if it's a warning plus a pointer, it's an index.
+- **Consequences:** Slight tension with "one home per fact" (§3), accepted deliberately — the
+  *fact* still has one home; `MEMORY.md` holds a signpost. The per-entry cap (ADR-004) is what
+  keeps signposts from growing into copies.
+
+## ADR-007 — Tiered delegation with no agent config file
+
+- **Date:** 2026-08-12
+- **Status:** Accepted
+- **Context:** Mechanical, already-diagnosed fixes are expensive on a frontier model. The
+  wanted loop: a cheap model implements and runs tests, failures escalate back up for
+  diagnosis, repeat. Claude Code discovers subagents only in `.claude/agents/`, which
+  ADR-000 puts off-limits.
+- **Options considered:**
+  1. **Symlink `.claude/agents/x.md` → visible `agents/x.md`** — pro: named, autodiscovered /
+     con: needs a dangling-link checker, breaks on Windows, one more file class to sync.
+  2. **Committed `.claude/agents/implementer.md`** — pro: simplest named agent / con: needs
+     ADR-000 amended to "knowledge, not configuration".
+  3. **No agent file: spawn general-purpose with an explicit lower model, brief inline** —
+     pro: zero tool-specific files, nothing to sync, portable / con: brief rebuilt from a
+     template each time; no named agent in tooling.
+  4. **CLI wrapper script** — rejected: more tool-coupled than either alternative.
+- **Decision:** Option 3. Doctrine in vendored `core/DELEGATION.md`, three-line pointer in
+  `AGENTS.md` §7, no `.claude/` footprint at all.
+- **Why:** It buys the cost tiering without a new file class, a symlink, a checker, or an
+  amendment to ADR-000. Promoting it to a named agent later is a ten-minute change, and by
+  then the contract will have been tested by use.
+- **Consequences:** No `/agents` entry; the parent fills a brief template per delegation. The
+  gate — "tedious and certain", never "unclear and small" — carries the whole design; applied
+  loosely, delegation costs more than it saves. A skill wrapper was rejected as a third
+  mechanism duplicating the `AGENTS.md` pointer.
+
+## ADR-008 — Agent-doc caps re-baselined to 150, once, as a set
+
+- **Date:** 2026-08-13
+- **Status:** Accepted (amends ADR-003)
+- **Context:** `DELEGATION.md`'s cap of 100 was set when it was a 62-line single-agent sketch.
+  Once it also had to cover concurrent batches — field-tested material, not speculation — the
+  honest minimum was 118 lines. The alternatives were splitting a doc that reads better whole,
+  or deleting the *why* behind each rule, which is what stops the rules being trimmed later.
+- **Decision:** The agent-instruction family (`AGENTS.local.md`, `DELEGATION.md`) is capped at
+  **150**. `AGENTS.md` stays at 200. `DELEGATION-BATCH.md` was deleted and merged back in.
+- **Why:** These files are explanations *for* agents, and ~150 lines is still well short of the
+  length at which instructions start being followed selectively — the risk the attention cap
+  exists to prevent. The 100 was miscalibrated for the file's eventual scope, not violated.
+- **Consequences:** This is the second cap change, and ADR-003 said the door was closed. It is
+  reopened exactly once more, deliberately, by the owner, for a whole family at once rather
+  than to land one edit — that distinction is the only thing separating a re-baseline from
+  erosion. `AGENTS.md` at 199/200 is now the tightest file in the system, and the honest
+  reading is that it is next: at 200 lines it is closer to the skimming threshold than
+  anything else here. Prefer splitting §4 out over a third cap change.
+
+## ADR-009 — §4 made room by deleting a duplicate, not by splitting
+
+- **Date:** 2026-08-16
+- **Status:** Accepted (closes the question ADR-008 left open)
+- **Context:** `AGENTS.md` sat at 200/200 with four agreed rules still to add (read order,
+  unfilled `AGENTS.local.md`, model-tier wording, `DELEGATION.md` placement). ADR-008
+  predicted the answer would be splitting §4 into a new vendored `docs/CAPS.md`.
+- **Options considered:**
+  1. **Split §4 into `docs/CAPS.md`** — pro: what ADR-008 predicted, lots of room /
+     con: a third vendored file to sync, and the cap table is most useful next to the rules
+     it constrains.
+  2. **Delete §4's duplicated `MEMORY.md` contract** — the format, pointer-vs-duplication and
+     lifecycle rules were already written verbatim in `templates/MEMORY.md`'s header.
+     pro: removes a real duplicate, no new file / con: only ~6 lines of headroom.
+  3. **Raise the cap to 250** — rejected on sight; ADR-003 and ADR-008 are the whole argument.
+- **Decision:** Option 2. §4 keeps the cap table, the rot/attention split and the ladder;
+  the write-time `MEMORY.md` mechanics live only in the file's own header.
+- **Why:** The ladder's own step 1 is "summarize harder" and step 2 is "move detail to the doc
+  that owns it" — a duplicate is the cheapest possible instance of both, and skipping to
+  step 3 would have created a new file class while leaving the duplicate in place. ADR-003
+  had already established the principle: memory rules belong where entries get written.
+- **Consequences:** No third vendored file. The file is back at exactly 200/200, so this bought
+  the four rules and nothing more — the next addition still needs a real cut, tracked in
+  `TODO.md`. `AGENTS.md` v1 → v3; adopted repos need a re-vendor.

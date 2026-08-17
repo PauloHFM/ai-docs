@@ -1,0 +1,42 @@
+# MEMORY
+
+<!--
+WRITTEN BY AI ONLY. Humans: if you have a lesson, tell the AI — don't hand-edit.
+Full rules: AGENTS.md §4. The short version:
+
+TRIGGER — write only on SURPRISE. Something contradicted a reasonable assumption.
+  "I learned how X works" is reading, not surprise. If a competent developer would
+  have expected it, it is not a memory.
+
+BEFORE APPENDING — find the overlapping entry. Update it, or delete it if now wrong.
+  Deleting a wrong entry is required, not optional.
+
+NEVER WRITE — anything grep can find; narrations of work done; branch-scoped facts.
+
+POINTERS ARE NOT DUPLICATION — when the detail belongs in README.md or DESIGN.md, put
+  it there AND leave one line here pointing to it. This file is read first.
+
+FORMAT — one line, dated:
+  - YYYY-MM-DD — <the gotcha>. Why it matters: <consequence if ignored>.
+
+VERIFY BEFORE TRUSTING — an entry records what was true when it was written. If it names
+  a file, flag or command, confirm that still exists before acting on it.
+
+CAP — 240 chars PER ENTRY. No cap on the file.
+LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
+  stale → docs/archive/MEMORY.md; wrong → delete.
+-->
+
+- 2026-08-11 — Memory entries wrap, so cap checks must measure the logical entry, not the
+  physical line. Why it matters: the first version passed a 322-char entry.
+- 2026-08-11 — Root `AGENTS.md`/`CLAUDE.md` here are symlinks into `core/`; other repos get
+  copies. Why it matters: editing them edits the product, and repos see nothing until
+  re-vendored.
+- 2026-08-11 — `$HOME` is itself a git repo on this machine, so new folders look already
+  initialised. Why it matters: check `git rev-parse --show-toplevel` before a first commit.
+- 2026-08-16 — Root `.yamllint` is a symlink into `templates/`, so editing the template also
+  changes this repo's own gate. Why it matters: a template-only change can fail your commit.
+  Layout: `AGENTS.local.md`.
+- 2026-08-13 — `DELEGATION.md`'s clauses are traceable to a real multi-agent batch, not
+  reasoned from first principles. Why it matters: they look like boilerplate and read as
+  trimmable, but each one prevented a specific failure.

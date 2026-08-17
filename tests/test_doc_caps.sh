@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Tests for scripts/check-doc-caps.sh
+# Run: tests/test_doc_caps.sh
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT="$ROOT/scripts/check-doc-caps.sh"
+TMP="$ROOT/tests/.tmp"
+pass=0; fail=0
+
+setup() {                      # fresh fixture dir with a minimal passing doc set
+  rm -rf "$TMP"; mkdir -p "$TMP/docs"; cd "$TMP" || exit 1
+  printf '# readme\n' > README.md
+  printf 'x\n' > AGENTS.local.md
+  printf -- '- [ ] one\n' > docs/TODO.md
+  printf -- '- **idea** — why: x\n' > docs/FUTURE.md
+  printf -- '- 2026-08-10 — Short. Why it matters: nothing.\n' > docs/MEMORY.md
+  printf '## ADR-001 — x\nshort\n' > docs/DESIGN.md
+}
+
+# check <name> <expected-exit> [substring that must appear in output]
+check() {
+  local name="$1" want="$2" needle="${3:-}" out got
+  out="$(bash "$SCRIPT" 2>&1)"; got=$?
+  if [ "$got" -ne "$want" ]; then
+    printf '\033[31mFAIL\033[0m %s — exit %d, wanted %d\n' "$name" "$got" "$want"
+    printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
+  fi
+  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q -- "$needle"; then
+    printf '\033[31mFAIL\033[0m %s — output missing %s\n' "$name" "$needle"
+    printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
+  fi
+  printf '\033[32m  ok\033[0m %s\n' "$name"; pass=$((pass+1))
+}
+
+setup; check "clean doc set passes" 0 "Doc caps ok"
+
+setup; rm -f README.md AGENTS.local.md docs/TODO.md docs/FUTURE.md docs/MEMORY.md docs/DESIGN.md
+check "missing files are skipped, not failed" 0 "Doc caps ok"
+
+setup; printf 'x\n%.0s' $(seq 1 160) > AGENTS.local.md
+check "AGENTS.local.md over 150 lines fails" 1 "cap 150"
+
+setup; printf 'x\n%.0s' $(seq 1 210) > README.md
+check "README.md over 200 lines fails" 1 "cap 200"
+
+setup; printf 'x\n%.0s' $(seq 1 160) > docs/DELEGATION.md
+check "docs/DELEGATION.md over 150 lines fails" 1 "cap 150"
+
+setup; for i in $(seq 1 33); do echo "- [ ] item $i"; done > docs/TODO.md
+check "TODO.md over 30 open items fails" 1 "cap 30"
+
+setup; for i in $(seq 1 55); do echo "- idea $i"; done > docs/FUTURE.md
+check "FUTURE.md over 50 items fails" 1 "cap 50"
+
+setup; { echo "## ADR-001 — fat"; for i in $(seq 1 45); do echo "line $i"; done; } > docs/DESIGN.md
+check "DESIGN.md ADR over 40 lines fails" 1 "cap 40"
+
+setup
+printf -- '- 2026-08-10 — %s. Why it matters: x.\n' "$(printf 'padding %.0s' $(seq 1 40))" > docs/MEMORY.md
+check "MEMORY.md single-line entry over 240 chars fails" 1 "over 240 chars"
+
+# regression: entries wrap across physical lines; the cap must measure the logical entry
+setup
+cat > docs/MEMORY.md <<'EOF'
+- 2026-08-10 — This entry wraps across several physical lines and goes well past the
+  two hundred and forty character budget once every continuation line is joined into
+  a single logical entry, which is exactly the case an earlier version of this check
+  silently allowed to pass without any complaint whatsoever from the cap enforcement.
+EOF
+check "MEMORY.md wrapped entry over 240 chars fails (regression)" 1 "over 240 chars"
+
+setup
+cat > docs/MEMORY.md <<'EOF'
+- 2026-08-10 — Integration tests fail unless Docker has >=4GB RAM.
+  Why it matters: the error points at the DB, not at memory.
+EOF
+check "MEMORY.md legal wrapped entry passes" 0 "Doc caps ok"
+
+setup; printf -- '- 2026-08-10 — Fine. Why: x.\n- Undated lesson.\n' > docs/MEMORY.md
+check "MEMORY.md undated entry fails" 1 "missing a leading YYYY-MM-DD"
+
+setup; printf -- '- [ ] a\n- [x] done\n- [x] done\n' > docs/TODO.md
+check "TODO.md counts open items only, not completed ones" 0 "1/30 open items"
+
+cd "$ROOT" && rm -rf "$TMP"
+printf '\n%d passed, %d failed\n' "$pass" "$fail"
+[ "$fail" -eq 0 ]
