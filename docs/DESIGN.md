@@ -204,3 +204,89 @@
 - **Consequences:** No third vendored file. The file is back at exactly 200/200, so this bought
   the four rules and nothing more — the next addition still needs a real cut, tracked in
   `TODO.md`. `AGENTS.md` v1 → v3; adopted repos need a re-vendor.
+
+## ADR-010 — No session log, no per-task action docs
+
+- **Date:** 2026-08-22
+- **Status:** Accepted
+- **Context:** Two widely-shared write-ups on AI project docs were reviewed for ideas worth
+  taking. Both converge on things this standard already does — entry file as an index,
+  progressive disclosure, contract-first across repos, "if you skim it, the agent skims it".
+  Two of their files have no equivalent here, and the question is whether that is a gap.
+- **Options considered:**
+  1. **Adopt `SESSIONS.md`** — a dated log of what happened, what you are waiting on, and
+     facts you keep re-explaining. Its author would keep it over every other file.
+     pro: answers "where did I leave off" directly / con: three-way overlap with what we
+     have, and it is the one file that rots fastest because appending is always easier
+     than pruning.
+  2. **Adopt per-task action docs** (`create-component.md`, `create-modal.md`) — standard
+     procedures for repetitive work. pro: real repetition deserves a recipe / con: a new
+     file class outside the set, and §4 step 3 already permits `docs/<topic>.md` for exactly
+     this, referenced from `AGENTS.local.md`.
+  3. **Take neither; state why.** pro: the set stays at 7 / con: the rejection is invisible
+     unless recorded, so it gets re-proposed every time someone reads a popular article.
+- **Decision:** Option 3. No `SESSIONS.md`, no action-doc file class.
+- **Why:** `SESSIONS.md` splits cleanly across three files we already have: *where I left off*
+  is `TODO.md` **Now** (capped at 1-3 items), *what I am waiting on* is **Blocked**, and *facts
+  I keep re-explaining* is precisely `MEMORY.md`. What is left over is a narrative of work
+  done — which `MEMORY.md` explicitly bans and `git log` already keeps, better, without
+  anyone maintaining it. Adopting it would mean four files where three carry the same load,
+  and the fourth is append-only prose no cap can police.
+- **Consequences:** `TODO.md` **Now** is load-bearing for session continuity — if it is stale,
+  this decision is wrong and the gap is real. That is the thing to watch. Repeatable
+  procedures get a `docs/<topic>.md`, never a new file class. Taken from the same reading:
+  a non-goals line in the `README.md` template, which was a genuine gap.
+
+## ADR-011 — `/end-session` runs a vendored checklist, not a hook
+
+- **Date:** 2026-09-12
+- **Status:** Accepted (amends ADR-010; supersedes nothing)
+- **Context:** A full session ended with `DESIGN.md` and `MEMORY.md` untouched; the human had
+  to say "the session is ending, fill these in" to get the pass to happen. The rule existed —
+  `AGENTS.md` §2, *"anything worth a `MEMORY.md` entry?"* — and still did not fire, for three
+  structural reasons: it sat last in a ten-item **guidance** list (not a gate), it asked a
+  yes/no question whose cheapest honest answer is always *no*, and "task end" has no moment
+  an AI can observe. ADR-010 predicted exactly this: it made `TODO.md` **Now** load-bearing
+  for continuity and named a stale one as the signal that the decision was wrong.
+- **Options considered:**
+  1. **Vendored `core/SESSION-END.md` + a pointer command in `.claude/commands/`** — pro: the
+     checklist is a visible committed file, the tool path holds only a pointer, so ADR-000
+     needs no amendment / con: a third vendored file, which ADR-009 declined to create.
+  2. **`scripts/end-session.sh`** — fail when code changed but the docs did not. pro: the
+     only option that makes this a real **gate**, tool-agnostic, testable / con: can judge
+     only that a file is untouched, never whether anything was worth writing; a noisy
+     heuristic trains you to ignore it.
+  3. **A `Stop` hook in `.claude/settings.json`** — pro: automatic, nothing to remember /
+     con: *configuration* in a tool path, so it needs ADR-000 amended to "knowledge, not
+     configuration" — the amendment ADR-007 deliberately dodged; Claude-Code-only; fires on
+     every stop rather than every session, so it cries wolf.
+  4. **Reword the §2 bullet only** — rejected on sight: that is the thing that just failed,
+     and `AGENTS.md` is at 200/200 with no room to make it longer.
+- **Decision:** Option 1, docs-only in scope — four questions, no gate-running, no commit
+  message beyond what §5 already requires. Owner accepted the recommendation as argued.
+- **Why:** The failure was a vague prompt with no trigger, and option 1 fixes both while
+  staying inside ADR-000. Option 3 buys automation by making `.claude/` a legitimate home for
+  behaviour, and once that hole exists it is hard to re-close. Option 2 is the right
+  enforcement but the wrong thing to build first: a staleness heuristic needs a known-good
+  manual pass to calibrate against. ADR-010 already named `docs/<topic>.md` as the home for a
+  repeatable procedure, so this is the mechanism it prescribed, not a new file class.
+- **Consequences:** Third vendored file; `AGENTS.md` v4 → v5 and adopted repos need a
+  re-vendor. §2's bullet was **swapped, not added** — two lines out, two in — so the 200/200
+  cap held and the rule now points at the doc that owns it (§4 ladder, step 2). Still
+  human-triggered: forget to type it and nothing happens. That is the thing to watch, and
+  option 2 is its answer once this pass has run enough times to calibrate one.
+
+## ADR-012 — Drop the `CLAUDE.md` symlink; ban model attribution
+
+- **Date:** 2026-09-25
+- **Status:** Accepted (amends ADR-000's consequence that `CLAUDE.md` symlinks to `AGENTS.md`)
+- **Context:** Owner: "`CLAUDE.md` is not needed anymore." Separately, tools append
+  "Generated with X" / `Co-Authored-By: <model>` to commits and PRs by default.
+- **Decision:** `install.sh` no longer creates `CLAUDE.md`, and this repo's root symlink is
+  gone. An existing `CLAUDE.md` in a consuming repo is left alone — deleting it is the
+  owner's call. §5 gains a hard rule: no model attribution in commits, PRs, or any message.
+- **Why:** Owner decision; reasoning not recorded beyond "not needed". Attribution lines are
+  tool advertising, not information the human asked to publish under their name.
+- **Consequences:** `AGENTS.md` stays v5 (unreleased, bundled with ADR-011); adopted repos
+  need a re-vendor. Room for the §5 rule came from folding two header lines and two §5
+  bullets, so the 200-line cap held.

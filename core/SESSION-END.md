@@ -1,0 +1,73 @@
+<!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
+# SESSION-END — the wrap-up pass
+
+Invoked by `/end-session`, or whenever the human says the session is ending. Companion to
+`AGENTS.md` §2; the four questions below are what that section's "anything worth recording?"
+actually means.
+
+**This exists because the general version does not fire.** "Anything worth a `MEMORY.md`
+entry?" is a yes/no question whose cheapest honest answer is always *no*, it names one file
+out of four, and "task end" has no moment an AI can observe. So: ask four **specific**
+questions, each answerable only with a fact, and route each answer to the file that owns it.
+
+Writing nothing is a legitimate outcome. Writing *something* to look thorough is not — every
+line added here is a line every future session has to read.
+
+---
+
+## 1. What turned out different from what we assumed? → `docs/MEMORY.md`
+
+Not "what did I learn" — learning how the code works is reading, not surprise. The trigger is
+a **contradicted expectation**: the thing a competent developer would have gotten wrong.
+
+- Would `grep` have found it? Then it is not a memory.
+- Is it true only on this branch, or only until this PR lands? Not a memory.
+- **Before appending, find the entry it overlaps.** Update it, or delete it if now wrong.
+  Deleting a wrong entry is required, not optional — a stale memory is worse than none.
+- One line, dated, ≤240 chars: `- YYYY-MM-DD — <gotcha>. Why it matters: <consequence>.`
+
+## 2. What did we decide, and what did we reject? → `docs/DESIGN.md`
+
+A decision is recordable when someone could reasonably have chosen otherwise. The rejected
+options are the valuable half — they are what stops the same debate next quarter.
+
+- Was a real alternative on the table and turned down? That is an ADR, even a three-line one.
+- Did the human's *reasoning* differ from the recommendation? Record their reasoning, not
+  yours. That difference is the whole point of the record.
+- Append-only and dated. Next free `ADR-NNN`, ≤40 lines: context / options / decision / why /
+  consequences. Superseding an old ADR means marking it `SUPERSEDED by ADR-NNN`, never
+  deleting it.
+
+## 3. What is half-done or now blocked? → `docs/TODO.md`
+
+This is the session-continuity file: `AGENTS.md` §3's read order opens it second, and ADR-010
+rejected a separate session log *because* this section carries that load. If it is stale, the
+next session starts blind.
+
+- Anything left mid-flight goes under **Now**, naming a concrete outcome — not an area of
+  concern.
+- Waiting on a human, a deploy, or another team? **Blocked**, with *blocked on:* what.
+- **Delete what got finished.** `git log` is the archive. A checked-off list is not a record,
+  it is 30 items of noise against a cap of 30.
+
+## 4. What did we decide *not* to do? → `docs/FUTURE.md`
+
+The idea raised and parked. Cheap to write, and the thing that stops it being re-proposed
+every few weeks by whoever reads the same article next.
+
+- One line, with a **`*Why:*`** — an idea with no reason attached gets deleted on sight later.
+- Rejected outright, with a reason? *Explicitly rejected*, dated. That is a real answer.
+
+---
+
+## Then
+
+- **Docs change in the same commit as the code they describe.** If code is already committed
+  and the doc is not, say so — that is the one thing this pass cannot fix after the fact.
+- **Run the cap check** (`scripts/check-doc-caps.sh`). At a cap, the ladder in `AGENTS.md` §4
+  applies: summarize harder → move detail to the doc that owns it → split. The cap does not
+  move.
+- **Suggest a commit message. Do not commit** — `AGENTS.md` §5, no exceptions, any branch.
+- **Report what you wrote and what you skipped**, per question, in one line each. "Nothing for
+  `DESIGN.md` — no alternative was on the table" is a complete and useful answer. Silence is
+  not: an untouched file reads the same whether nothing happened or nobody checked.

@@ -31,6 +31,7 @@ each covered by its own suite in `tests/`.
 ```
 core/AGENTS.md        the vendored universal rules — the product
 core/DELEGATION.md    vendored too; docs/DELEGATION.md here is a symlink to it
+core/SESSION-END.md   vendored; the /end-session checklist. docs/ symlinks to it
 templates/            starting points copied into consuming repos
   examples/           filled-in reference versions
   github-workflows/   CI to copy (not this repo's own CI)
@@ -38,14 +39,17 @@ scripts/              check-doc-caps.sh
 tests/                test_doc_caps.sh, test_install.sh
 ```
 
-`AGENTS.md` and `CLAUDE.md` at the root are **symlinks** to `core/AGENTS.md`, `docs/DELEGATION.md`
-to `core/DELEGATION.md`, and root `.yamllint` to `templates/.yamllint`. This repo is the one
+`AGENTS.md` at the root is a **symlink** to `core/AGENTS.md`, `docs/DELEGATION.md`
+and `docs/SESSION-END.md` to their `core/` originals, `.claude/commands/end-session.md` to
+`templates/claude-commands/`, and root `.yamllint` to `templates/.yamllint`. This repo is the one
 place where the shipped file isn't a copy — deliberate, so it can never drift from what it
 ships. Consuming repos get real copies. **Editing `templates/.yamllint` therefore changes this
 repo's own lint gate too**; that is the intent, but check both hats before changing it.
 
 ## Conventions specific to this repo
 
+- **`/end-session` runs `docs/SESSION-END.md`** at the end of a working session — the
+  wrap-up pass that puts the session's learnings into `DESIGN.md`/`MEMORY.md`/`TODO.md`.
 - **`core/AGENTS.md` is the product.** Editing it means bumping the version stamp on line 1
   and re-vendoring to consuming repos. Never edit it casually.
 - Templates are written for a *reader who is about to fill them in*: authoring rules live in

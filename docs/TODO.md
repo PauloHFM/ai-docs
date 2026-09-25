@@ -10,14 +10,20 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
-- [ ] Push to a private remote and confirm the `doc caps` workflow runs green on a PR.
+- [ ] Confirm the `doc caps` workflow runs green on a PR — pushed to `origin` (private), CI
+      result not yet checked.
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was adopted before
       them, so confirm all three fire on a repo whose problems are already known.
 
+- [ ] Run `/end-session` for a few real sessions and note what it *missed* — that list is the
+      spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
+- [ ] Re-vendor `AGENTS.md` v5 + the new `SESSION-END.md` to the adopted repo, and confirm
+      `.claude/commands/end-session.md` seeds without tripping the tool-path advisory.
+
 ## Next
 
-- [ ] Get `AGENTS.md` under 200 again — it is at exactly 200/200 after ADR-009, so the next
-      genuine rule has nowhere to land. Next cut: §2's guidance list, into `AGENTS.local.md`.
+- [ ] Get headroom in `AGENTS.md` — 199/200 after ADR-012, so the next genuine rule has
+      nowhere to land. Next cut: §2's guidance list, into `AGENTS.local.md`.
 - [ ] Write the adoption guide for a repo that already has docs — `docs/ADOPTION.md`, linked
       from README. The install is 30 seconds; the merge was the whole job, and the standard
       currently covers it in one line ("merge by hand"). Recipe from the first adoption: README splits
@@ -35,5 +41,6 @@ Every item names a concrete outcome, not an area of concern.
 
 ## Blocked
 
-- [ ] Make the CI workflow reusable via `workflow_call` — *blocked on:* this repo being
-      hosted remotely.
+- [ ] Make the CI workflow reusable via `workflow_call`, so CI runs ai-docs' cap script rather
+      than the repo's own (editable in the same PR) — *blocked on:* the owner choosing how a
+      consuming repo reads this **private** repo (make it public / PAT secret / other).

@@ -10,6 +10,11 @@ Test: someone who has never seen this repo should be running it in under 5 minut
 
 <!-- One sentence: what this does and for whom. -->
 
+<!-- And one line on what it deliberately does NOT do. Scope boundaries are the cheapest
+     context there is: without them every reader, human or model, guesses outward and
+     proposes work you already decided against. Rejected *approaches* go in DESIGN.md and
+     rejected *features* in FUTURE.md — this is just the boundary, in one line. -->
+
 ## Quickstart
 
 ```bash

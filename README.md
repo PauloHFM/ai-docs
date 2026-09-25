@@ -11,13 +11,15 @@ The two top directories name *install behavior*, not topic — that is the whole
 
 ```
 core/       VENDORED — copied byte-identical into every repo, refreshed on every sync,
-            never hand-edited downstream. Only two files qualify:
+            never hand-edited downstream. Only three files qualify:
   AGENTS.md         the universal rules
   DELEGATION.md     how to run mechanical work on a cheaper model
+  SESSION-END.md    the wrap-up pass: what the session learned, and which doc gets it
 templates/  SEEDED — copied once if absent, then owned and edited by that repo
   AGENTS.local.md   repo-specific stack, commands, quirks
   README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
   pointer.md        the stub a tool-specific path may hold instead of context
+  claude-commands/  /end-session — a pointer at docs/SESSION-END.md, never the rules
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
 tests/      test_doc_caps.sh, test_install.sh
@@ -26,11 +28,11 @@ docs/       THIS repo's own doc set — the instances, not the shippable copies
 ```
 
 `DESIGN.md`, `MEMORY.md` and the rest aren't in `core/` because they'd be meaningless there:
-you ship a *template* for a decision record, never your own ADRs. Only the two files that go
-out verbatim need a directory that says "do not edit here".
+you ship a *template* for a decision record, never your own ADRs. Only the files that go out
+verbatim need a directory that says "do not edit here".
 
-At the root, `AGENTS.md` → `core/AGENTS.md`, `CLAUDE.md` → `AGENTS.md`, and
-`docs/DELEGATION.md` → `../core/DELEGATION.md` are **symlinks**, not copies — this repo eats
+At the root, `AGENTS.md` → `core/AGENTS.md`, and
+`docs/DELEGATION.md` and `docs/SESSION-END.md` → `../core/` are **symlinks**, not copies — it eats
 its own standard, and a symlink is the only way its copy cannot drift from what it ships.
 Consuming repos get real files.
 

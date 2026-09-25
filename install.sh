@@ -20,10 +20,11 @@ TARGET=""
 # about which files are vendored.  from|to
 VENDORED='core/AGENTS.md|AGENTS.md
 core/DELEGATION.md|docs/DELEGATION.md
+core/SESSION-END.md|docs/SESSION-END.md
 scripts/check-doc-caps.sh|scripts/check-doc-caps.sh'
 
-# version stamp from line 1, empty for files that carry none
-stamp() { sed -n '1s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null; }
+# version stamp from line 1 (line 2 after a shebang), empty for files that carry none
+stamp() { sed -n '1,2s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null | head -n 1; }
 
 for arg in "$@"; do
   case "$arg" in
@@ -107,7 +108,8 @@ seed() {
   printf '  +  %s\n' "$to"; seeded=$((seeded+1))
 }
 
-run mkdir -p "$TARGET/docs/archive" "$TARGET/scripts" "$TARGET/.github/workflows"
+run mkdir -p "$TARGET/docs/archive" "$TARGET/scripts" "$TARGET/.github/workflows" \
+  "$TARGET/.claude/commands"
 
 while IFS='|' read -r from to; do
   [ -n "$from" ] || continue
@@ -126,13 +128,10 @@ seed "$SRC/templates/FUTURE.md"              "docs/FUTURE.md"
 seed "$SRC/templates/.pre-commit-config.yaml" ".pre-commit-config.yaml"
 seed "$SRC/templates/.yamllint"              ".yamllint"
 seed "$SRC/templates/github-workflows/doc-caps.yml" ".github/workflows/doc-caps.yml"
-
-if [ -e "$TARGET/CLAUDE.md" ]; then
-  printf '  .  CLAUDE.md (kept yours)\n'; kept=$((kept+1))
-else
-  run ln -s AGENTS.md "$TARGET/CLAUDE.md"
-  printf '  +  CLAUDE.md -> AGENTS.md\n'; seeded=$((seeded+1))
-fi
+# A pointer, not context (ADR-000) — the checklist is the vendored docs/SESSION-END.md.
+# Seeded rather than vendored: the body never changes, so refreshing it buys nothing, and
+# a repo that rewords its own command keeps it.
+seed "$SRC/templates/claude-commands/end-session.md" ".claude/commands/end-session.md"
 
 if [ -f "$TARGET/README.md" ]; then
   printf '  !  README.md exists — merge templates/README.md by hand\n'
@@ -180,10 +179,26 @@ SNIPPET
   printf '\n'
 fi
 
-# 3. tool-specific context files — ADR-000 says these may hold a pointer, never context
+# 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.
+#    A path that already holds one is the fixed state, so warning about it trains people
+#    to ignore the check. Heuristic: short, and it names AGENTS.md. Anything longer is
+#    carrying context of its own, whatever it claims. A directory passes only if every
+#    file in it does.
+is_pointer() {
+  grep -q 'AGENTS\.md' "$1" && [ "$(wc -l < "$1")" -le 30 ]
+}
 for p in .github/copilot-instructions.md .cursorrules .cursor/rules .aider.conf.md \
-         .claude/CLAUDE.md .windsurfrules; do
+         .windsurfrules; do
   [ -e "$TARGET/$p" ] || continue
+  if [ -d "$TARGET/$p" ]; then
+    context=0
+    while IFS= read -r f; do [ -z "$f" ] || is_pointer "$f" || context=1; done <<EOF
+$(find "$TARGET/$p" -type f)
+EOF
+    [ "$context" -eq 0 ] && continue           # every file is a pointer
+  elif is_pointer "$TARGET/$p"; then
+    continue                                   # already a pointer
+  fi
   warn "$p is a tool-specific context path (AGENTS.md §3)."
   printf '     If it holds real context, move that into the doc set, keep the original\n'
   printf '     in docs/archive/, then replace it with: %s/templates/pointer.md\n' "$SRC"
@@ -198,5 +213,6 @@ if [ "$DRY" -eq 0 ]; then
   printf '     An empty placeholder is worse than a missing file.\n'
   printf '  3. pre-commit install\n'
   printf '  4. Mark "doc caps" a required check on the protected branch.\n'
-  printf '  5. Review, then commit. This script never commits.\n'
+  printf '  5. Run /end-session at the end of a working session — docs/SESSION-END.md.\n'
+  printf '  6. Review, then commit. This script never commits.\n'
 fi

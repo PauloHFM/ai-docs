@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ai-docs: v1 — vendored file, do not edit here. Bump on every change to this file.
 # Enforces the documentation caps from AGENTS.md §4.
 # Missing files are skipped — repos may legitimately deviate (record it in AGENTS.local.md).
 #
@@ -17,6 +18,7 @@ for pair in \
   "AGENTS.local.md:150" \
   "README.md:200" \
   "docs/DELEGATION.md:150" \
+  "docs/SESSION-END.md:150" \
   "docs/ARCHITECTURE.md:300"
 do
   f="${pair%:*}"; max="${pair##*:}"

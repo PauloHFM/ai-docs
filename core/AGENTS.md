@@ -1,11 +1,9 @@
-<!-- ai-docs: v4 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
-> **This file is vendored and universal. Do not edit it here.**
+> **This file is vendored and universal. Do not edit it here** — change it in `ai-docs`.
 > Repo-specific rules — stack, commands, domain quirks — live in **`AGENTS.local.md`**,
 > next to this file. Read both. On conflict, `AGENTS.local.md` wins.
->
-> Changes are made in the `ai-docs` repo and re-vendored. Symlink `CLAUDE.md -> AGENTS.md`.
 
 All context lives **visibly in the repo**, in the files listed in §3 — never in `.claude/`,
 `.cursor/`, or any tool-specific or out-of-repo location. Any human and any model gets the
@@ -60,8 +58,8 @@ scenario; a new payment flow needs all of it.
   test suite. Ad-hoc verification is usually a missing test that just got written by accident.
 - Docs updated in the same commit — **and pruned** (§3, §4).
 - A suggested commit message, and nothing more (§5).
-- Ask at task end: *anything worth a `MEMORY.md` entry?* (§4). Usually no — but an empty
-  `MEMORY.md` looks the same whether nothing surprised you or nobody ever checked.
+- At session end, run the wrap-up pass in `docs/SESSION-END.md` (`/end-session`) — four
+  questions, one per doc. Usually little to write; an untouched doc looks the same either way.
 
 **Never report "done" without verification.** Tests failed → say so and paste the failure.
 Step skipped → say which and why. "Should work" is not done.
@@ -75,7 +73,7 @@ Root holds what people open first; the rest lives in `docs/`.
 ```
 README.md   AGENTS.md   AGENTS.local.md          ← root
 docs/  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
-docs/DELEGATION.md — vendored §7 machinery, not one of the 7 and not project context
+docs/DELEGATION.md, docs/SESSION-END.md — vendored machinery (§7, §2): not project context
 ```
 
 | File | Answers | Written by |
@@ -165,8 +163,9 @@ Rest of the contract — format, pointer-vs-duplication, lifecycle review — is
 
 - AI **never** runs `git commit`, `git push`, `git rebase`, or branch deletion. Any branch. No exceptions.
 - AI **suggests** a message — Conventional Commits: `feat|fix|chore|docs|test|refactor(scope): subject`.
-- The human commits and pushes. Always.
-- Reading git (`status`, `diff`, `log`) is always fine.
+- The human commits and pushes. Always. Reading git (`status`, `diff`, `log`) is always fine.
+- **No model attribution** — never add "Generated with X" or `Co-Authored-By: <model>` to
+  commits, PRs, or any message.
 
 ---
 

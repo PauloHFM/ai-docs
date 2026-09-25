@@ -38,10 +38,10 @@ setup
 run_install "$TMP/repo"
 want_exit "install exits 0" 0
 missing=""
-for f in AGENTS.md CLAUDE.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
+for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md \
-         scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
-         .github/workflows/doc-caps.yml; do
+         docs/SESSION-END.md scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
+         .github/workflows/doc-caps.yml .claude/commands/end-session.md; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
@@ -57,6 +57,26 @@ if ( cd "$TMP/repo" && bash scripts/check-doc-caps.sh >/dev/null 2>&1 ); then
 else
   bad "fresh install fails check-doc-caps.sh" \
       "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
+fi
+
+# --- /end-session is a pointer, not context (ADR-000) ----------------------
+# The whole design rests on the checklist living in the visible doc set. If the command
+# file ever grows the rules itself, ADR-000 is broken and nobody would notice.
+cmd="$TMP/repo/.claude/commands/end-session.md"
+if [ "$(wc -l < "$cmd" | tr -d ' ')" -le 30 ] && grep -q 'docs/SESSION-END.md' "$cmd"; then
+  ok "the seeded command is a short pointer at docs/SESSION-END.md"
+else
+  bad "/end-session is not a pointer" "$(cat "$cmd")"
+fi
+# the four questions must be answerable — each names the file its answer goes to
+missing=""
+for d in MEMORY DESIGN TODO FUTURE; do
+  grep -q "docs/$d.md" "$TMP/repo/docs/SESSION-END.md" || missing="$missing $d"
+done
+if [ -z "$missing" ]; then
+  ok "SESSION-END.md routes an answer to all four docs"
+else
+  bad "SESSION-END.md names no destination for:$missing"
 fi
 
 # --- re-run is idempotent and preserves what the repo owns ------------------
@@ -99,6 +119,12 @@ want_out  "--check reports it stale, not modified" "stale (v0"
 rm -f "$TMP/repo/AGENTS.md"
 run_install "$TMP/repo" --check
 want_out "--check reports a vendored file that is absent" "not installed"
+
+# the cap script is the likeliest hand edit of all (raise a cap to get a commit through),
+# so it must carry a stamp too — unstamped, the edit reads as "stale" and sync eats it
+printf '# local edit\n' >> "$TMP/repo/scripts/check-doc-caps.sh"
+run_install "$TMP/repo" --check
+want_out "--check names a hand-edited cap script as MODIFIED" "check-doc-caps.sh — MODIFIED"
 
 # --check must never write
 setup; run_install "$TMP/repo" --check
@@ -159,6 +185,38 @@ setup; git -C "$TMP/repo" init -q
 printf 'rules\n' > "$TMP/repo/.cursorrules"
 run_install "$TMP/repo"
 want_out "flags .cursorrules too" "\.cursorrules is a tool-specific"
+
+# a path that already holds a pointer is the FIXED state — warning about it every run
+# is what trains people to stop reading the checks
+setup; git -C "$TMP/repo" init -q
+mkdir -p "$TMP/repo/.github"
+cp "$ROOT/templates/pointer.md" "$TMP/repo/.github/copilot-instructions.md"
+run_install "$TMP/repo"
+if printf '%s' "$out" | grep -q "tool-specific context path"; then
+  bad "warned about a path that already holds the pointer template"
+else
+  ok "no warning when the tool path already holds a pointer"
+fi
+
+setup; git -C "$TMP/repo" init -q      # long file that name-drops AGENTS.md is still context
+mkdir -p "$TMP/repo/.github"
+{ printf 'See AGENTS.md, but first:\n'; for i in $(seq 1 40); do echo "rule $i"; done; } \
+  > "$TMP/repo/.github/copilot-instructions.md"
+run_install "$TMP/repo"
+want_out "still flags a long file that merely mentions AGENTS.md" "tool-specific context path"
+
+setup; git -C "$TMP/repo" init -q      # a tool DIRECTORY holding only the pointer is fixed
+mkdir -p "$TMP/repo/.cursor/rules"
+cp "$ROOT/templates/pointer.md" "$TMP/repo/.cursor/rules/ai.md"
+run_install "$TMP/repo"
+if printf '%s' "$out" | grep -q "tool-specific context path"; then
+  bad "warned about a tool directory that holds only a pointer"
+else
+  ok "no warning for a tool directory that holds only a pointer"
+fi
+printf 'real rule\n' > "$TMP/repo/.cursor/rules/style.md"
+run_install "$TMP/repo"
+want_out "flags a tool directory with a real context file in it" "\.cursor/rules is a tool-specific"
 
 # --- guard rails -----------------------------------------------------------
 run_install "$ROOT"
