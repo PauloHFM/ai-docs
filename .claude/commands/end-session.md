@@ -1,1 +1,0 @@
-../../templates/claude-commands/end-session.md

@@ -15,10 +15,9 @@ Every item names a concrete outcome, not an area of concern.
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was adopted before
       them, so confirm all three fire on a repo whose problems are already known.
 
-- [ ] Run `/end-session` for a few real sessions and note what it *missed* — that list is the
+- [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
-- [ ] Re-vendor `AGENTS.md` v5 + the new `SESSION-END.md` to the adopted repo, and confirm
-      `.claude/commands/end-session.md` seeds without tripping the tool-path advisory.
+- [ ] Re-vendor `AGENTS.md` v5 + the new `SESSION-END.md` to the adopted repo.
 
 ## Next
 

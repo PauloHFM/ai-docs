@@ -41,7 +41,7 @@ missing=""
 for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md \
          docs/SESSION-END.md scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
-         .github/workflows/doc-caps.yml .claude/commands/end-session.md; do
+         .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
@@ -59,14 +59,11 @@ else
       "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
 fi
 
-# --- /end-session is a pointer, not context (ADR-000) ----------------------
-# The whole design rests on the checklist living in the visible doc set. If the command
-# file ever grows the rules itself, ADR-000 is broken and nobody would notice.
-cmd="$TMP/repo/.claude/commands/end-session.md"
-if [ "$(wc -l < "$cmd" | tr -d ' ')" -le 30 ] && grep -q 'docs/SESSION-END.md' "$cmd"; then
-  ok "the seeded command is a short pointer at docs/SESSION-END.md"
+# --- nothing lands in a tool-specific path (ADR-000, ADR-013) ---------------
+if [ -e "$TMP/repo/.claude" ]; then
+  bad "install created .claude/" "$(find "$TMP/repo/.claude")"
 else
-  bad "/end-session is not a pointer" "$(cat "$cmd")"
+  ok "install writes nothing under .claude/"
 fi
 # the four questions must be answerable — each names the file its answer goes to
 missing=""

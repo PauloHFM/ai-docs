@@ -108,8 +108,7 @@ seed() {
   printf '  +  %s\n' "$to"; seeded=$((seeded+1))
 }
 
-run mkdir -p "$TARGET/docs/archive" "$TARGET/scripts" "$TARGET/.github/workflows" \
-  "$TARGET/.claude/commands"
+run mkdir -p "$TARGET/docs/archive" "$TARGET/scripts" "$TARGET/.github/workflows"
 
 while IFS='|' read -r from to; do
   [ -n "$from" ] || continue
@@ -128,10 +127,6 @@ seed "$SRC/templates/FUTURE.md"              "docs/FUTURE.md"
 seed "$SRC/templates/.pre-commit-config.yaml" ".pre-commit-config.yaml"
 seed "$SRC/templates/.yamllint"              ".yamllint"
 seed "$SRC/templates/github-workflows/doc-caps.yml" ".github/workflows/doc-caps.yml"
-# A pointer, not context (ADR-000) — the checklist is the vendored docs/SESSION-END.md.
-# Seeded rather than vendored: the body never changes, so refreshing it buys nothing, and
-# a repo that rewords its own command keeps it.
-seed "$SRC/templates/claude-commands/end-session.md" ".claude/commands/end-session.md"
 
 if [ -f "$TARGET/README.md" ]; then
   printf '  !  README.md exists — merge templates/README.md by hand\n'
@@ -213,6 +208,6 @@ if [ "$DRY" -eq 0 ]; then
   printf '     An empty placeholder is worse than a missing file.\n'
   printf '  3. pre-commit install\n'
   printf '  4. Mark "doc caps" a required check on the protected branch.\n'
-  printf '  5. Run /end-session at the end of a working session — docs/SESSION-END.md.\n'
+  printf '  5. End each working session with "the session is ending" — docs/SESSION-END.md.\n'
   printf '  6. Review, then commit. This script never commits.\n'
 fi

@@ -19,7 +19,6 @@ templates/  SEEDED — copied once if absent, then owned and edited by that repo
   AGENTS.local.md   repo-specific stack, commands, quirks
   README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
   pointer.md        the stub a tool-specific path may hold instead of context
-  claude-commands/  /end-session — a pointer at docs/SESSION-END.md, never the rules
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
 tests/      test_doc_caps.sh, test_install.sh

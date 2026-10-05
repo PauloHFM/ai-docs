@@ -58,7 +58,7 @@ scenario; a new payment flow needs all of it.
   test suite. Ad-hoc verification is usually a missing test that just got written by accident.
 - Docs updated in the same commit — **and pruned** (§3, §4).
 - A suggested commit message, and nothing more (§5).
-- At session end, run the wrap-up pass in `docs/SESSION-END.md` (`/end-session`) — four
+- At session end, run the wrap-up pass in `docs/SESSION-END.md` — four
   questions, one per doc. Usually little to write; an untouched doc looks the same either way.
 
 **Never report "done" without verification.** Tests failed → say so and paste the failure.

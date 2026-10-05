@@ -1,7 +1,7 @@
 <!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
 # SESSION-END — the wrap-up pass
 
-Invoked by `/end-session`, or whenever the human says the session is ending. Companion to
+Run it whenever the human says the session is ending. Companion to
 `AGENTS.md` §2; the four questions below are what that section's "anything worth recording?"
 actually means.
 

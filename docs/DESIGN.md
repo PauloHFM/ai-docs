@@ -290,3 +290,21 @@
 - **Consequences:** `AGENTS.md` stays v5 (unreleased, bundled with ADR-011); adopted repos
   need a re-vendor. Room for the §5 rule came from folding two header lines and two §5
   bullets, so the 200-line cap held.
+
+## ADR-013 — No `.claude/commands/`; no session-start script
+
+- **Date:** 2026-10-03
+- **Status:** Accepted (amends ADR-011: keeps option 1's checklist, drops its pointer command)
+- **Context:** Owner: `.claude/commands/` "goes against the repo objectives". ADR-011 shipped a
+  `/end-session` pointer there, making ai-docs itself seed a tool-specific path in every repo.
+  Raised alongside: is a `SESSION-START` counterpart needed?
+- **Decision:** Remove `.claude/commands/` here and from `install.sh`. The pass is triggered by
+  the human saying the session is ending, as `SESSION-END.md` already allowed. No session-start
+  script or doc.
+- **Why:** A standard that bans hidden tool paths should not plant one, even a pointer.
+  Session start needs no trigger: the tool loads `AGENTS.md` first, and §3's read order is the
+  whole procedure. Session end has no observable moment, which is why it alone got a doc.
+- **Consequences:** One fewer seeded file; tests assert nothing lands under `.claude/`. A
+  repo's existing `.claude/commands/end-session.md` is left alone. `AGENTS.md`/`SESSION-END.md`
+  stay v5 (still unreleased, bundled with ADR-011/012). Losing the slash command makes the pass
+  easier to forget — ADR-011 option 2 remains the answer.

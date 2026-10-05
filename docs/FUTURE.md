@@ -21,7 +21,7 @@ rules have survived contact with a few real repos.
 
 - **Doc-freshness hook** — fail when source changed under a watched path but its doc didn't.
   *Why:* the cap check catches bloat; nothing yet catches silent drift. Promoted by ADR-011:
-  it is that decision's option 2, and the answer to `/end-session` being human-triggered.
+  it is that decision's option 2, and the answer to the wrap-up pass being human-triggered.
   Build it once the manual pass has run enough times to calibrate what "stale" means.
   **Constraint:** must only *fail*, never rewrite docs — auto-rewriting produces noise nobody
   reviews. (Size caps: **done**, `scripts/check-doc-caps.sh`.)
