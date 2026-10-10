@@ -308,3 +308,34 @@
   repo's existing `.claude/commands/end-session.md` is left alone. `AGENTS.md`/`SESSION-END.md`
   stay v5 (still unreleased, bundled with ADR-011/012). Losing the slash command makes the pass
   easier to forget — ADR-011 option 2 remains the answer.
+
+## ADR-014 — `JOURNEYS.md`: user journeys, piloted as an opt-in template
+
+- **Date:** 2026-10-09
+- **Status:** Accepted (pilot — promotion to the core set is a later decision)
+- **Context:** Owner: no project survives without a statement of what it should achieve for
+  the person using it. The set records what, how, why and next, but nothing a plan's options
+  can be judged against from the user's side.
+- **Options considered:**
+  1. **First-class 8th doc** — row in §3, cap in §4 and the script, seeded, read trigger in
+     §1. pro: universal, enforced / con: `AGENTS.md` is at 199/200 and this costs about three
+     lines; touches both boundary files; the cap would be set with no real instance to measure.
+  2. **Opt-in template, piloted in one repo** — `templates/JOURNEYS.md`, not seeded; the read
+     trigger is one line in that repo's `AGENTS.local.md`. pro: no core change, already legal
+     under §4 step 3, trigger sits in the file read first / con: nothing enforces it, and the
+     set says 7 while an informal 8th exists.
+  3. **A section in the `README.md` template** — pro: nothing to wire / con: README is not in
+     the AI's read order, so no trigger (ADR-011's failure again), and it competes with the
+     quickstart for 200 lines.
+- **Decision:** Option 2. The doc holds **journeys, not features**: per person, where they
+  arrive from, the path they take, what they should feel, when it is done, and what brings
+  them back or makes them share it. Plus 3-5 experience principles as tie-breakers.
+- **Why:** Owner wants to test it in a new repo before it becomes a rule everywhere. On
+  content, owner: it must be user paths — a library's install and first real use; a game's ad,
+  the emotions, the sharing with friends, the playable UI and why; a website's UX objectives —
+  "almost what we would sell to people". The name is the AI's pick from that framing, not the
+  owner's: a file called `PRODUCT` or `USE-CASES` invites the feature list this must not be.
+- **Consequences:** No cap, deliberately — the first real instance sets it. Human-owned: an
+  AI proposes a journey and waits, never invents one. The `README.md` template's doc table
+  does not list it, so a repo that skips it gets no dead link; adopting repos add the row by
+  hand. Promotion to option 1 needs the pilot's result and `AGENTS.md` headroom (`TODO.md`).

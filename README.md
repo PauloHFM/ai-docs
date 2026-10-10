@@ -18,6 +18,7 @@ core/       VENDORED — copied byte-identical into every repo, refreshed on eve
 templates/  SEEDED — copied once if absent, then owned and edited by that repo
   AGENTS.local.md   repo-specific stack, commands, quirks
   README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
+  JOURNEYS.md       PILOT, not seeded — user journeys; copy into docs/ by hand (ADR-014)
   pointer.md        the stub a tool-specific path may hold instead of context
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)

@@ -41,6 +41,12 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 <!-- Deviations from the language's defaults. Import style, error handling, naming, DI
      patterns. If it matches the ecosystem default, don't write it. -->
 
+<!-- PILOT (ai-docs ADR-014). Using docs/JOURNEYS.md? Copy templates/JOURNEYS.md from ai-docs
+     into docs/ and move the line below out of this comment. Otherwise delete the comment.
+- **Read `docs/JOURNEYS.md` before planning anything a user will see or touch** — every
+  option is judged against the journeys it serves or breaks.
+-->
+
 ## Boundaries — ask before touching
 
 <!-- Beyond the universal list in AGENTS.md §1. Files, services, or flows that are
