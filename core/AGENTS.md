@@ -1,4 +1,4 @@
-<!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v6 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **This file is vendored and universal. Do not edit it here** — change it in `ai-docs`.
@@ -57,7 +57,7 @@ scenario; a new payment flow needs all of it.
 - Wrote a throwaway script or fixture to verify something? Decide whether it belongs in the
   test suite. Ad-hoc verification is usually a missing test that just got written by accident.
 - Docs updated in the same commit — **and pruned** (§3, §4).
-- A suggested commit message, and nothing more (§5).
+- A commit once the gates pass; push or PR only when asked (§5).
 - At session end, run the wrap-up pass in `docs/SESSION-END.md` — four
   questions, one per doc. Usually little to write; an untouched doc looks the same either way.
 
@@ -161,11 +161,11 @@ Rest of the contract — format, pointer-vs-duplication, lifecycle review — is
 
 ## 5. Git policy — hard rule
 
-- AI **never** runs `git commit`, `git push`, `git rebase`, or branch deletion. Any branch. No exceptions.
-- AI **suggests** a message — Conventional Commits: `feat|fix|chore|docs|test|refactor(scope): subject`.
-- The human commits and pushes. Always. Reading git (`status`, `diff`, `log`) is always fine.
-- **No model attribution** — never add "Generated with X" or `Co-Authored-By: <model>` to
-  commits, PRs, or any message.
+- AI **may** `git add` and `git commit` once the gates pass — any branch, `main` included.
+- AI pushes or opens a PR **only when the human asks**. Never rebase, force-push, or delete a branch.
+- Conventional Commits: `feat|fix|chore|docs|test|refactor(scope): subject`; the body says why.
+  A PR description says what, why, how it was verified, and what was skipped.
+- **No attribution, ever** — no `Co-Authored-By`, no "Generated with X": commits, PRs, anywhere.
 
 ---
 

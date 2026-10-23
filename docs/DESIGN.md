@@ -339,3 +339,35 @@
   AI proposes a journey and waits, never invents one. The `README.md` template's doc table
   does not list it, so a repo that skips it gets no dead link; adopting repos add the row by
   hand. Promotion to option 1 needs the pilot's result and `AGENTS.md` headroom (`TODO.md`).
+
+## ADR-015 — The AI commits; the human pushes and asks for PRs
+
+- **Date:** 2026-10-23
+- **Status:** Accepted (replaces §5's "the human commits and pushes"; extends ADR-012)
+- **Context:** A handoff prompt from an adopted repo listed the owner's habits, one being "stage
+  with `git add`, suggest a message, never commit". Owner: "Its not that AI never should add
+  and commit. AI may commit and even open PRs, if they are valid, human should just review
+  things and say ok" — the human's job is to review, not to type the commit.
+- **Options considered:**
+  1. **AI commits on a branch and opens a PR** when the gates pass. pro: git and the PR are a
+     full record, with a home for a session summary / con: work leaves the machine unasked.
+  2. **AI commits locally; the human pushes and asks for PRs.** pro: nothing reaches the
+     remote without the human / con: a per-session summary has no natural home.
+  3. **Keep §5, add `docs/sessions/`.** con: reverses ADR-010 for prose no cap can police.
+  4. **Report in chat only.** con: a chat history is not a record (ADR-000).
+- **Decision:** Option 2. The AI commits once the gates pass, on any branch, `main` included.
+  It pushes or opens a PR only when asked; rebase, force-push and branch deletion stay banned.
+  Conventional Commits with a body that says why; a PR description says what, why, how it
+  was verified, and what was skipped.
+- **Why:** Owner: "openning PRs should be a ask from the user", "AI can commit on main too" —
+  the AI may record its own work locally, but what reaches the remote is the owner's call.
+  The recommendation was option 1; the owner kept the remote in their own hands.
+- **Attribution:** Owner: "We never say co-authored by in any circunstance, not in commits,
+  not in pr descriptions, anywhere" — ADR-012's ban now has no exceptions. Where the tool
+  allows, it is set in code too: Claude Code's user settings hold `attribution` with empty
+  `commit`/`pr` and `sessionUrl: false`. That is machine config, not repo context, so
+  ADR-000 does not apply to it.
+- **Consequences:** `AGENTS.md` and `SESSION-END.md` v5 → v6; adopted repos need a re-sync.
+  §5 was rewritten inside its own five lines, so the 200-line cap held. Commits carry the git
+  user's identity, so git cannot tell the AI's commits from the owner's — the owner's review
+  is the accountability. The session cost summary is a separate, open question.

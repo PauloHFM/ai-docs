@@ -1,4 +1,4 @@
-<!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v6 — vendored file, do not edit here. Bump on every change to this file. -->
 # SESSION-END — the wrap-up pass
 
 Run it whenever the human says the session is ending. Companion to
@@ -67,7 +67,7 @@ every few weeks by whoever reads the same article next.
 - **Run the cap check** (`scripts/check-doc-caps.sh`). At a cap, the ladder in `AGENTS.md` §4
   applies: summarize harder → move detail to the doc that owns it → split. The cap does not
   move.
-- **Suggest a commit message. Do not commit** — `AGENTS.md` §5, no exceptions, any branch.
+- **Commit once the gates pass** — `AGENTS.md` §5. Push or open a PR only when asked.
 - **Report what you wrote and what you skipped**, per question, in one line each. "Nothing for
   `DESIGN.md` — no alternative was on the table" is a complete and useful answer. Silence is
   not: an untouched file reads the same whether nothing happened or nobody checked.

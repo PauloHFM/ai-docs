@@ -17,7 +17,7 @@ Every item names a concrete outcome, not an area of concern.
 
 - [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
-- [ ] Re-vendor `AGENTS.md` v5 + the new `SESSION-END.md` to the adopted repo.
+- [ ] Re-vendor `AGENTS.md` + `SESSION-END.md` v6 to the two adopted repos (ADR-015).
 
 ## Next
 
