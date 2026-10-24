@@ -23,3 +23,13 @@ jobs:
         run: bash tests/test_doc_caps.sh
       - name: Installer test suite
         run: bash tests/test_install.sh
+      - name: Stamp-script test suite
+        run: bash tests/test_check_stamps.sh
+      # Pull requests only: a push to main has no base to compare with. The local hook covers it.
+      - name: Vendored files move their version stamp (ADR-025)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE"
+          bash scripts/check-stamps.sh FETCH_HEAD

@@ -24,6 +24,20 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: version-stamps
+        name: vendored files move their version stamp (ADR-025)
+        entry: scripts/check-stamps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: stamps-tests
+        name: check-stamps.sh test suite
+        entry: tests/test_check_stamps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
   # shellcheck-py, not koalaman/shellcheck-precommit: the latter is a docker_image
   # hook and needs a running Docker daemon. This one bundles the binary via pip.
   - repo: https://github.com/shellcheck-py/shellcheck-py

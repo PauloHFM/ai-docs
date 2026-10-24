@@ -24,7 +24,8 @@ templates/  SEEDED — copied once if absent, then owned and edited by that repo
   pointer.md        the stub a tool-specific path may hold instead of context
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
-tests/      test_doc_caps.sh, test_install.sh
+            check-stamps.sh — this repo only; fails a vendored file that changed without a new stamp
+tests/      test_doc_caps.sh, test_install.sh, test_check_stamps.sh
 install.sh  one-command adoption; re-run it to sync, --check to see drift
 docs/       THIS repo's own doc set — the instances, not the shippable copies
 ```
@@ -82,7 +83,8 @@ An empty placeholder is worse than a missing file — it teaches everyone to sto
 
 ## Updating the universal rules
 
-1. Edit `core/AGENTS.md` here, and **bump the version stamp on line 1**.
+1. Edit `core/AGENTS.md` here, and **bump the version stamp on line 1**. Every vendored file
+   does this on every change; `scripts/check-stamps.sh` fails the commit if one forgets.
 2. Re-run `install.sh` against each adopted repo — it refreshes the vendored files and
    leaves everything else untouched, so it is also the sync path.
 3. Nothing is lost — `--check` proves it before you sync.

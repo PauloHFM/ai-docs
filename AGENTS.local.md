@@ -18,12 +18,13 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 |---|---|
 | All gates | `pre-commit run --all-files` |
 | Cap check | `scripts/check-doc-caps.sh` |
-| Tests | `tests/test_doc_caps.sh && tests/test_install.sh` |
+| Stamp check | `scripts/check-stamps.sh [base-ref]` (staged vendored files against HEAD) |
+| Tests | `tests/test_doc_caps.sh && tests/test_install.sh && tests/test_check_stamps.sh` |
 | Sync check | `./install.sh <repo> --check` (drift only, writes nothing) |
 | Lint shell | `shellcheck scripts/*.sh tests/*.sh install.sh` |
 | Lint YAML | `yamllint .` |
 
-There is no coverage threshold or mutation testing: the only executable code is two scripts,
+There is no coverage threshold or mutation testing: the only executable code is three scripts,
 each covered by its own suite in `tests/`.
 
 ## Layout
@@ -35,8 +36,8 @@ core/SESSION-END.md   vendored; the session wrap-up checklist. docs/ symlinks to
 templates/            starting points copied into consuming repos
   examples/           filled-in reference versions
   github-workflows/   CI to copy (not this repo's own CI)
-scripts/              check-doc-caps.sh
-tests/                test_doc_caps.sh, test_install.sh
+scripts/              check-doc-caps.sh (vendored), check-stamps.sh (this repo only)
+tests/                test_doc_caps.sh, test_install.sh, test_check_stamps.sh
 ```
 
 `AGENTS.md` at the root is a **symlink** to `core/AGENTS.md`, `docs/DELEGATION.md`
@@ -51,7 +52,8 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
 - **"The session is ending" runs `docs/SESSION-END.md`** — the
   wrap-up pass that puts the session's learnings into `DESIGN.md`/`MEMORY.md`/`TODO.md`.
 - **`core/AGENTS.md` is the product.** Editing it means bumping the version stamp on line 1
-  and re-vendoring to consuming repos. Never edit it casually.
+  and re-vendoring to consuming repos. Never edit it casually. Every vendored file bumps its
+  stamp on every change — `scripts/check-stamps.sh` fails the commit otherwise (ADR-025).
 - Templates are written for a *reader who is about to fill them in*: authoring rules live in
   an HTML comment at the top, so they travel with the file and don't survive into the output.
 - The cap script must stay dependency-free and work on macOS bash 3.2 — no GNU-only flags,

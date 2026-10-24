@@ -598,3 +598,29 @@
   stops at `GIT_CEILING_DIRECTORIES`, which the suite now sets so no `CLAUDE.md` on the host
   changes a result. Not detected: Claude Code older than v2.1.277, or its `AGENTS.md` plugin
   disabled — the repo cannot see either. Option 2 remains the answer if a repo needs those.
+
+## ADR-025 — Version stamps are checked: a vendored file that changes moves its stamp
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (ends the "unreleased" practice noted in ADR-012, 013, 017, 018, 022)
+- **Context:** Line 1 of each vendored file says "Bump on every change to this file." History:
+  8 of 13 content changes to vendored files shipped without a bump, and `core/AGENTS.md` exists
+  in four byte-different versions that all say `v6`. A repo synced at an earlier one gets from
+  `install.sh --check`: "MODIFIED at v6. A sync would overwrite this; diff it first." — the same
+  text a really hand-edited file gets (investigation row 4).
+- **Options considered:**
+  1. **Make the stated rule a check:** `scripts/check-stamps.sh` fails when a vendored file's
+     staged content differs from HEAD and its stamp does not. pro: `--check` becomes reliable;
+     the rule was prose and failed 62% of the time / con: version numbers move faster.
+  2. **Keep "unreleased", define it on line 1, and soften `--check`** to "differs from source".
+     pro: no churn / con: loses the stale-versus-MODIFIED split that stops a hand edit being
+     overwritten silently.
+  3. **Leave it.** con: the message is wrong today for any repo synced mid-batch.
+- **Decision:** Option 1. The vendored list is read from `install.sh`, so the two cannot
+  disagree. It runs in pre-commit and, on pull requests, in CI against the base branch.
+- **Why:** Owner: "commit and do all the recommendations you did there" — take the recommended
+  option; the AI's pick, accepted as argued. Replayed over this repo's history in a scratch
+  clone, the check fails 6 of the 8 commits that touched a vendored file.
+- **Consequences:** Ten tests. Not covered: a direct push to `main` (CI compares pull requests
+  only) and `--no-verify`. A stamp says that a file changed, not that the change was worth a
+  new version. A repo that synced a mid-`v6` copy is reported MODIFIED once, until its next sync.
