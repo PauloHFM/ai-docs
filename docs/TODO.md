@@ -10,18 +10,24 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
-- [ ] Confirm the `doc caps` workflow runs green on a PR — pushed to `origin` (private), CI
-      result not yet checked.
+- [ ] Confirm the `doc caps` workflow runs green on a PR — `origin/main` is behind `main`, so
+      CI has not seen the recent commits; the new stamp step (ADR-025, PR-only) has never run.
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was adopted before
       them, so confirm all three fire on a repo whose problems are already known.
 
 - [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
-- [ ] Re-sync the three adopted repos: `AGENTS.md` + `SESSION-END.md` v6, cap script v2. The
-      re-run seeds `docs/REFERENCES.md`; fill its *This repo* part (ADR-020).
+- [ ] Re-sync the three adopted repos: `AGENTS.md` v8, `SESSION-END.md` v6, cap
+      script v2, `check-commit-msg.sh` v1. The re-run seeds `docs/REFERENCES.md` (fill its *This
+      repo* part, ADR-020); where it warns of a missing commit-msg hook, add it (ADR-026) and
+      run `pre-commit install` again; where it warns of a `CLAUDE.md`, fix it (ADR-024).
 
 ## Next
 
+- [ ] Decide rows 6-14 of `docs/investigations/2026-10-24-references-review.md` (README machine
+      settings, REFERENCES one-liners, cache-TTL in the cost bullet, superseded-ADR rule, three
+      untested caps, template comment weight, stale counts, `pointer.md`, a research brief in
+      `DELEGATION.md`). Each is XS-S; rows 1-5 are done (ADR-024 to 028).
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —
       promote to the core set with a cap taken from that file, or drop it. Promotion costs
       about three `AGENTS.md` lines; there is room (187/200).

@@ -683,3 +683,31 @@
   core, MEMORY and README files 38 → 16. Stamp `v7`; adopted repos need a re-sync. The
   headroom item in `TODO.md` is done and deleted. Behaviour is not measured: this removes
   repetition, and no agent was run before and after.
+
+## ADR-028 — `AGENTS.md` imports `AGENTS.local.md`
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (amends ADR-013's "§3's read order is the whole procedure" for this one file)
+- **Context:** Claude Code lists `AGENTS.local.md` as "Not read", and Codex loads one file per
+  directory, so the pair "read both, local wins" depended on one prose line being obeyed
+  (investigation row 2). The memory page says `@path` imports written inside an `AGENTS.md`
+  are expanded.
+- **Options considered:**
+  1. **Keep the prose.** pro: nothing changes / con: the rules that win on conflict are the ones
+     the tool skips.
+  2. **Import `AGENTS.local.md` only** (`@AGENTS.local.md`, end of line 5). pro: loaded without
+     a tool call; no extra line / con: other tools show the literal text; every subagent that
+     loads `AGENTS.md` now loads the local file too.
+  3. **Also import `TODO.md` and `MEMORY.md`.** pro: the whole read order becomes mechanical /
+     con: those are session-continuity files for the main agent, and subagents would carry them.
+- **Decision:** Option 2.
+- **Why:** Owner: "commit and do all the recommendations you did there" — the recommendation was
+  to trial the import first, then decide on option 3. Trial, headless on scratch repos (Haiku;
+  no tools allowed): with no import the model answered `NONE`; with it, the marker word in
+  `AGENTS.local.md`; with two imports of files that do not exist, still the marker; and the real
+  edited `core/AGENTS.md`, the marker. Option 3 was not adopted for the subagent reason; that
+  is the AI's call inside the recommendation.
+- **Consequences:** `AGENTS.md` v8. One installer test asserts the import stays. §3's read order
+  still lists `AGENTS.local.md` first, a duplicate read where the import already loaded it.
+  Codex and other tools were not tried; they should only see an inert `@AGENTS.local.md`.
+  Option 3 is open if the subagent cost proves small.

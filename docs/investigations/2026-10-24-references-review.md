@@ -126,7 +126,7 @@ True: Conventional Commits (only `feat` and `fix` are in the spec; the other typ
 
 Most of the standard holds against its sources: 14 of 21 summaries are true, the 200-line cap matches Anthropic's stated target, and one visible instruction file plus rules-as-checks is what the sources recommend. The weaknesses sit where the sources document how the tool actually behaves: what gets loaded (rows 1, 2, 6), rules that are still prose though a check is possible (3, 4, 10), and duplication that costs attention every session (5, 11).
 
-Nothing is decided; **Status** stays open until the owner picks. Where each part goes once decided: rows 1, 2, 4, 9, 11 → new ADRs in `DESIGN.md` with the owner's reasoning; rows 3, 5, 6, 8, 10, 12, 13, 14 → `TODO.md` items; `MEMORY.md` → one candidate entry, not written (out of scope for this task): *Claude Code reads AGENTS.md only when no CLAUDE.md or CLAUDE.local.md exists in or above the working directory (v2.1.277+). Why it matters: the standard is silently off in such a repo.* `CONCEPTS.md`: nothing.
+Decided 2026-10-24, after this report was committed: the owner took the recommended option for rows 1-5 ("commit and do all the recommendations you did there"). Row 1 → ADR-024; row 2, after a headless trial, import `AGENTS.local.md` only → ADR-028; row 3 → ADR-026; row 4 → ADR-025; row 5 → ADR-027. The `MEMORY.md` entry for row 1 was written. Rows 6-14 are undecided and sit in one `TODO.md` item; **Status** stays open until they are. `CONCEPTS.md`: nothing.
 
 ## Reproduce
 

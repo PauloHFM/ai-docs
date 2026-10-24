@@ -1,8 +1,8 @@
-<!-- ai-docs: v7 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v8 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
-> rules (stack, commands, quirks) live in `AGENTS.local.md`. Read both; it wins on conflict.
+> rules (stack, commands, quirks) live in `AGENTS.local.md`. Read both; it wins on conflict. @AGENTS.local.md
 
 All context lives **visibly in the repo**, in the files listed in §3 — never in `.claude/`,
 `.cursor/`, or any tool-specific or out-of-repo location. Any human and any model gets the

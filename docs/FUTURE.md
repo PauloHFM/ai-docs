@@ -32,6 +32,14 @@ rules have survived contact with a few real repos.
 
 ## Interesting, unproven
 
+- **Import `TODO.md` and `MEMORY.md` from `AGENTS.md` too** — *why:* it would make the whole
+  read order mechanical in Claude Code. Held back because subagents load `AGENTS.md` and would
+  carry both files (ADR-028). Revisit if the cost per subagent proves small.
+
+- **Check commit messages, and stamps on pushes to `main`, in CI** — *why:* the commit-msg and
+  stamp hooks are skippable with `--no-verify`, and CI compares pull requests only
+  (ADR-025, ADR-026). Needs the commit range of a push, which a workflow has to fetch.
+
 - **GitHub template repo** — good for new projects, does nothing for existing ones, and locks
   the process to one host. Revisit only if most new repos start on GitHub.
 

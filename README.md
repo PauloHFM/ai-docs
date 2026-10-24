@@ -50,6 +50,9 @@ Consuming repos get real files.
 Keeping the universal part byte-identical everywhere is what makes updates a file copy
 instead of a merge.
 
+Claude Code does not load `AGENTS.local.md` on its own, so `AGENTS.md` imports it
+(`@AGENTS.local.md`, line 5; ADR-028). Tools that don't expand imports still follow "Read both".
+
 ## Requirements
 
 `git`, `bash`, and [`pre-commit`](https://pre-commit.com) (`brew install pre-commit`).

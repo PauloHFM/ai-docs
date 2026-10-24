@@ -54,6 +54,12 @@ if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ]; then
 else
   bad "cap script not executable"
 fi
+# Claude Code does not load AGENTS.local.md by itself ("Not read"); AGENTS.md has to import it
+if grep -q '@AGENTS\.local\.md' "$TMP/repo/AGENTS.md"; then
+  ok "installed AGENTS.md imports AGENTS.local.md so Claude Code loads it"
+else
+  bad "installed AGENTS.md does not import AGENTS.local.md"
+fi
 if [ -x "$TMP/repo/scripts/check-commit-msg.sh" ]; then
   ok "commit-msg script is executable"
 else
