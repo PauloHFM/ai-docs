@@ -1,4 +1,4 @@
-<!-- ai-docs: v6 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v7 — vendored file, do not edit here. Bump on every change to this file. -->
 # SESSION-END — the wrap-up pass
 
 Run it whenever the human says the session is ending. Companion to
@@ -42,9 +42,9 @@ options are the valuable half — they are what stops the same debate next quart
 
 ## 3. What is half-done or now blocked? → `docs/TODO.md`
 
-This is the session-continuity file: `AGENTS.md` §3's read order opens it second, and ADR-010
-rejected a separate session log *because* this section carries that load. If it is stale, the
-next session starts blind.
+This is the session-continuity file: `AGENTS.md` §3's read order opens it second, and a separate
+session log was rejected *because* this section carries that load. If it is stale, the next
+session starts blind.
 
 - Anything left mid-flight goes under **Now**, naming a concrete outcome — not an area of
   concern.
@@ -74,11 +74,13 @@ every few weeks by whoever reads the same article next.
   not: an untouched file reads the same whether nothing happened or nobody checked.
 - **Report what the session cost** — in the chat, not a file. Per model, main agent and
   subagents apart: calls, input, cache read, cache write, output tokens, and dollars at API
-  list prices (say their date). Then the total, the subagents' share, duration, cache hit
-  rate, and any headless runs. Claude Code keeps usage in the transcript,
-  `~/.claude/projects/<dir>/<session>.jsonl`, subagents under `<session>/subagents/`; one
-  message appears there several times, so count each message id once. No data, or no
-  current prices? Say so — never estimate.
+  list prices (say their date). Cache writes are priced by TTL (5 minutes and 1 hour differ)
+  and cache reads by model, so use each model's own rates. Then the total, the subagents'
+  share, duration, cache hit rate, and any headless runs. Claude Code keeps usage in the
+  transcript, `~/.claude/projects/<dir>/<session>.jsonl`, subagents under
+  `<session>/subagents/`; one message appears there several times, so count each message id
+  once. `usage.cache_creation` splits writes into `ephemeral_5m_input_tokens` and
+  `ephemeral_1h_input_tokens`. No data, or no current prices? Say so — never estimate.
 - **Last, stage and propose the commit** — `git add` the change, run every gate on what is
   staged, then list the staged files and the message and end with
   *"OK to commit — or what should I add or remove?"* Commit on OK (`AGENTS.md` §5); push or
