@@ -25,6 +25,8 @@ jobs:
         run: bash tests/test_install.sh
       - name: Stamp-script test suite
         run: bash tests/test_check_stamps.sh
+      - name: Commit-message script test suite
+        run: bash tests/test_commit_msg.sh
       # Pull requests only: a push to main has no base to compare with. The local hook covers it.
       - name: Vendored files move their version stamp (ADR-025)
         if: github.event_name == 'pull_request'

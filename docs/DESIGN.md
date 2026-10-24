@@ -624,3 +624,34 @@
 - **Consequences:** Ten tests. Not covered: a direct push to `main` (CI compares pull requests
   only) and `--no-verify`. A stamp says that a file changed, not that the change was worth a
   new version. A repo that synced a mid-`v6` copy is reported MODIFIED once, until its next sync.
+
+## ADR-026 — A vendored `commit-msg` hook enforces two of §5's rules
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (extends ADR-012, 015 and 018; reverses none)
+- **Context:** Two of §5's rules can be decided from the message text alone: a Conventional
+  Commits subject, and no `Co-Authored-By` / "Generated with". Both were prose. ADR-015
+  enforced attribution only through the owner's Claude Code user settings, which another tool
+  or machine does not have. "Unlike CLAUDE.md instructions which are advisory, hooks are
+  deterministic and guarantee the action happens." (Claude Code best practices); `AGENTS.md` §2
+  already asks "Can a rule be a test, lint rule, validator or hook? Then make it one"
+  (investigation row 3).
+- **Options considered:**
+  1. **A vendored `scripts/check-commit-msg.sh`, run as a pre-commit `commit-msg` hook.**
+     pro: tool-agnostic, visible in the repo, tested / con: one more vendored file; `--no-verify`
+     skips it.
+  2. **Document the user-settings snippet only.** pro: nothing to ship / con: covers one tool
+     on one machine.
+  3. **Keep the prose.**
+- **Decision:** Option 1. The subject must match `type(scope)!: subject` with the six §5 types;
+  `Merge` and `Revert "` subjects pass; a `Co-Authored-By:` line or "Generated with" anywhere
+  fails. The template config sets `default_install_hook_types: [pre-commit, commit-msg]`, so one
+  `pre-commit install` sets up both hooks; the installer warns on an existing config without it.
+- **Why:** Owner: "commit and do all the recommendations you did there" — the recommended
+  option, accepted as argued. On real data the hook passes 11 of this repo's 12 commit messages;
+  the one it rejects is the first, from before the standard. In a scratch repo a plain
+  `pre-commit install` blocked three bad messages and let a good one through.
+- **Consequences:** Script stamped `v1`; 25 tests for it and five more in the installer suite.
+  CI does not check messages, so `--no-verify` still gets through. "Generated with" inside an
+  ordinary sentence is rejected; rephrase. The user-settings snippet is still worth recording
+  (investigation row 6, not done).

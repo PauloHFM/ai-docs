@@ -1,11 +1,26 @@
 # ai-docs runs the gates it ships. Fast only — seconds, not minutes.
 # Hooks may FAIL, never rewrite docs.
+# One `pre-commit install` sets up both: the gates on commit, the AGENTS.md §5 rules on the message.
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: local
     hooks:
       - id: doc-caps
         name: documentation caps (AGENTS.md §4)
         entry: scripts/check-doc-caps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: commit-msg-rules
+        name: commit message rules (AGENTS.md §5)
+        entry: scripts/check-commit-msg.sh
+        language: script
+        stages: [commit-msg]
+
+      - id: commit-msg-tests
+        name: check-commit-msg.sh test suite
+        entry: tests/test_commit_msg.sh
         language: script
         pass_filenames: false
         always_run: true

@@ -19,12 +19,12 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 | All gates | `pre-commit run --all-files` |
 | Cap check | `scripts/check-doc-caps.sh` |
 | Stamp check | `scripts/check-stamps.sh [base-ref]` (staged vendored files against HEAD) |
-| Tests | `tests/test_doc_caps.sh && tests/test_install.sh && tests/test_check_stamps.sh` |
+| Tests | `tests/test_doc_caps.sh && tests/test_install.sh && tests/test_check_stamps.sh && tests/test_commit_msg.sh` |
 | Sync check | `./install.sh <repo> --check` (drift only, writes nothing) |
 | Lint shell | `shellcheck scripts/*.sh tests/*.sh install.sh` |
 | Lint YAML | `yamllint .` |
 
-There is no coverage threshold or mutation testing: the only executable code is three scripts,
+There is no coverage threshold or mutation testing: the only executable code is four scripts,
 each covered by its own suite in `tests/`.
 
 ## Layout
@@ -36,8 +36,8 @@ core/SESSION-END.md   vendored; the session wrap-up checklist. docs/ symlinks to
 templates/            starting points copied into consuming repos
   examples/           filled-in reference versions
   github-workflows/   CI to copy (not this repo's own CI)
-scripts/              check-doc-caps.sh (vendored), check-stamps.sh (this repo only)
-tests/                test_doc_caps.sh, test_install.sh, test_check_stamps.sh
+scripts/              check-doc-caps.sh, check-commit-msg.sh (vendored); check-stamps.sh (here only)
+tests/                test_doc_caps.sh, test_install.sh, test_check_stamps.sh, test_commit_msg.sh
 ```
 
 `AGENTS.md` at the root is a **symlink** to `core/AGENTS.md`, `docs/DELEGATION.md`

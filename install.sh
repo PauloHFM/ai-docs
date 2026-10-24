@@ -21,7 +21,8 @@ TARGET=""
 VENDORED='core/AGENTS.md|AGENTS.md
 core/DELEGATION.md|docs/DELEGATION.md
 core/SESSION-END.md|docs/SESSION-END.md
-scripts/check-doc-caps.sh|scripts/check-doc-caps.sh'
+scripts/check-doc-caps.sh|scripts/check-doc-caps.sh
+scripts/check-commit-msg.sh|scripts/check-commit-msg.sh'
 
 # version stamp from line 1 (line 2 after a shebang), empty for files that carry none
 stamp() { sed -n '1,2s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null | head -n 1; }
@@ -116,7 +117,7 @@ while IFS='|' read -r from to; do
 done <<EOF
 $VENDORED
 EOF
-run chmod +x "$TARGET/scripts/check-doc-caps.sh"
+run chmod +x "$TARGET/scripts/check-doc-caps.sh" "$TARGET/scripts/check-commit-msg.sh"
 
 seed "$SRC/templates/AGENTS.local.md"        "AGENTS.local.md"
 seed "$SRC/templates/ARCHITECTURE.md"        "docs/ARCHITECTURE.md"
@@ -171,6 +172,23 @@ if [ -f "$pc" ] && ! grep -q 'check-doc-caps' "$pc"; then
       language: script
       pass_filenames: false
       always_run: true
+SNIPPET
+  printf '\n'
+fi
+
+# 2b. likewise for the commit-message hook: without it nothing checks the AGENTS.md §5
+#     rules a message can break on its own (Conventional Commits, no attribution).
+if [ -f "$pc" ] && ! grep -q 'check-commit-msg' "$pc"; then
+  warn ".pre-commit-config.yaml has no commit-msg hook — AGENTS.md §5 will not be checked."
+  printf '     Add to its repos: list, then run: pre-commit install --hook-type commit-msg\n\n'
+  sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: commit-msg-rules
+      name: commit message rules (AGENTS.md §5)
+      entry: scripts/check-commit-msg.sh
+      language: script
+      stages: [commit-msg]
 SNIPPET
   printf '\n'
 fi
@@ -236,7 +254,7 @@ if [ "$DRY" -eq 0 ]; then
   printf '  1. Fill in AGENTS.local.md — the commands table first, it is used every session.\n'
   printf '  2. Delete any doc you will not use, and record it under Deviations.\n'
   printf '     An empty placeholder is worse than a missing file.\n'
-  printf '  3. pre-commit install\n'
+  printf '  3. pre-commit install   (sets up the commit-message hook too)\n'
   printf '  4. Mark "doc caps" a required check on the protected branch.\n'
   printf '  5. End each working session with "the session is ending" — docs/SESSION-END.md.\n'
   printf '  6. Review, then commit. This script never commits.\n'

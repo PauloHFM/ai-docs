@@ -44,8 +44,8 @@ want_exit "install exits 0" 0
 missing=""
 for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md docs/REFERENCES.md \
-         docs/SESSION-END.md scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
-         .github/workflows/doc-caps.yml; do
+         docs/SESSION-END.md scripts/check-doc-caps.sh scripts/check-commit-msg.sh \
+         .pre-commit-config.yaml .yamllint .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
@@ -53,6 +53,17 @@ if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ]; then
   ok "cap script is executable"
 else
   bad "cap script not executable"
+fi
+if [ -x "$TMP/repo/scripts/check-commit-msg.sh" ]; then
+  ok "commit-msg script is executable"
+else
+  bad "commit-msg script not executable"
+fi
+if grep -q 'entry: scripts/check-commit-msg.sh' "$TMP/repo/.pre-commit-config.yaml" \
+   && grep -q 'default_install_hook_types: \[pre-commit, commit-msg\]' "$TMP/repo/.pre-commit-config.yaml"; then
+  ok "seeded pre-commit config runs the commit-msg script and installs its hook type"
+else
+  bad "seeded pre-commit config lacks the commit-msg hook"
 fi
 
 # the installed set must pass its own cap check — templates included
@@ -178,12 +189,15 @@ else
   bad "install modified .pre-commit-config.yaml"
 fi
 
+want_out "warns when an existing pre-commit config lacks the commit-msg hook" "no commit-msg hook"
+want_out "prints the commit-msg hook snippet to paste" "entry: scripts/check-commit-msg.sh"
+
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if printf '%s' "$out" | grep -q "no doc-caps hook"; then
-  bad "warned about a seeded config that already has the hook"
+if printf '%s' "$out" | grep -q "no doc-caps hook\|no commit-msg hook"; then
+  bad "warned about a seeded config that already has both hooks"
 else
-  ok "no warning when the seeded config already has the hook"
+  ok "no warning when the seeded config already has both hooks"
 fi
 
 setup; git -C "$TMP/repo" init -q       # tool-specific context path

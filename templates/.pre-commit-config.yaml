@@ -3,6 +3,9 @@
 #
 # Only prerequisite: pre-commit itself. It installs each hook's toolchain.
 # Avoid `language: docker_image` hooks — they need a running Docker daemon.
+#
+# One `pre-commit install` sets up both: the gates on commit, the AGENTS.md §5 rules on the message.
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: local
     hooks:
@@ -12,6 +15,12 @@ repos:
         language: script
         pass_filenames: false
         always_run: true
+
+      - id: commit-msg-rules
+        name: commit message rules (AGENTS.md §5)
+        entry: scripts/check-commit-msg.sh
+        language: script
+        stages: [commit-msg]
 
   # --- example gates; replace with this repo's real commands (AGENTS.local.md) ---
   - repo: local
