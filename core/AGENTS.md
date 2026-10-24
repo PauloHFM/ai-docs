@@ -123,10 +123,9 @@ fails the commit in pre-commit, and fails the build in CI where nothing can bypa
 | `FUTURE.md` | 50 items | rot |
 | `REFERENCES.md` | 50 entries | rot |
 
-Two different problems. **Rot** files grow by append during work; the cap is what forces
-pruning. **Attention** files are edited rarely and deliberately, so rot isn't the risk — the
-risk is that long instructions get followed *selectively*. A skimmed rule is worse than a
-missing one, because you believe it's in force.
+Two different problems. **Rot** files grow by append during work; the cap forces pruning.
+**Attention** files are edited rarely, so the risk is that long instructions get followed
+*selectively* — and a skimmed rule is worse than a missing one, because you believe it's in force.
 
 `MEMORY.md` and `DESIGN.md` are append-only histories: an old project has legitimately learned
 more and decided more, so a file cap would force deleting things that are still true and still
@@ -165,6 +164,7 @@ The rest — format, pointers, lifecycle — is in `docs/MEMORY.md`'s header. Re
 - Push or open a PR **only when asked**. Never rebase, force-push, or delete a branch.
 - Conventional Commits: `feat|fix|chore|docs|test|refactor(scope): subject`; the body says why.
   A PR description says what, why, how it was verified, and what was skipped.
+- **Name no other repo** in a commit or PR unless the human asks — explain the change on its own.
 - **No attribution, ever** — no `Co-Authored-By`, no "Generated with X": commits, PRs, anywhere.
 
 ---

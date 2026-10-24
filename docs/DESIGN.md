@@ -552,3 +552,24 @@
 - **Consequences:** No line cap yet — one question per file is the size control until real
   files exist. Tested against a real 162-line investigation, the sections mapped one-for-one;
   status and "where it went" were what it lacked. Cap script stays v2 (unreleased).
+
+## ADR-023 — Commits and PRs name no other repo unless the human asks
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (extends ADR-018's commit rule)
+- **Context:** A proposed commit message cited the repos its idea came from. Owner: "you dont
+  need to refer to other repos in the commits, just explain".
+- **Options considered:**
+  1. **A §5 rule in `AGENTS.md`** — every repo, since the owner is the same everywhere.
+  2. **A line in each repo's `AGENTS.local.md`** — con: one owner, many copies to drift.
+  3. **Fix that one message only** — con: the owner asked for a rule.
+- **Decision:** Option 1: "**Name no other repo** in a commit or PR unless the human asks —
+  explain the change on its own." ADRs still record where an idea came from; that is context,
+  and `DESIGN.md` is where it belongs.
+- **Why:** Owner: "No reference to other repos, should be a rule yes. only adding if
+  specicficaly said so" — a commit explains the change in this repo's own terms; another repo
+  is named only on explicit request.
+- **Consequences:** Room in `AGENTS.md` came from summarizing §4's rot-versus-attention
+  paragraph (4 → 3 lines), so it stays at 199/200. Commits already made keep their wording —
+  rewriting them would need a rebase, which §5 forbids. Not a check yet: it would need the list
+  of other repos' names (`FUTURE.md`, repo registry).
