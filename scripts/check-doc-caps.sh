@@ -63,6 +63,26 @@ if [ -f docs/REFERENCES.md ]; then
   fi
 fi
 
+# --- investigations: one dated file per question, each with a Status --------
+# Opt-in (ADR-022): checked only when docs/investigations/ exists.
+if [ -d docs/investigations ]; then
+  n=0; inv_bad=0
+  for f in docs/investigations/*.md; do
+    [ -e "$f" ] || continue
+    b="${f##*/}"
+    case "$b" in README.md|TEMPLATE.md) continue ;; esac
+    if ! printf '%s\n' "$b" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_-]+\.md$'; then
+      bad "$f — name must be YYYY-MM-DD-<topic>.md"; inv_bad=1
+    elif ! grep -Eq '^\*\*Status:\*\* (open|concluded [0-9]{4}-[0-9]{2}-[0-9]{2}|superseded by [0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_-]+\.md)' "$f"; then
+      bad "$f — no valid Status line"; inv_bad=1
+      note "**Status:** open | concluded YYYY-MM-DD | superseded by <file>"
+    else
+      n=$((n+1))
+    fi
+  done
+  [ "$inv_bad" -eq 0 ] && ok "docs/investigations — $n dated, each with a Status"
+fi
+
 # --- DESIGN.md: per-ADR cap, no file cap -----------------------------------
 # Append-only history: capping the file would mean deleting decisions that still
 # explain the system. What must stay tight is each individual ADR.

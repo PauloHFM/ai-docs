@@ -52,6 +52,12 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 - **Use the terms in `docs/CONCEPTS.md`.** Read it before naming anything — code, IDs, docs.
 -->
 
+<!-- OPT-IN (ai-docs ADR-022). Keeping investigations? Copy templates/INVESTIGATION.md from ai-docs
+     to docs/investigations/TEMPLATE.md and move the lines below out of this comment.
+- **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
+  `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
+-->
+
 ## Boundaries — ask before touching
 
 <!-- Beyond the universal list in AGENTS.md §1. Files, services, or flows that are

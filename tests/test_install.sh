@@ -61,7 +61,7 @@ fi
 
 # --- opt-in templates are copied by hand, never seeded (ADR-014, ADR-021) ----
 seeded_optin=""
-for f in docs/JOURNEYS.md docs/CONCEPTS.md; do
+for f in docs/JOURNEYS.md docs/CONCEPTS.md docs/investigations; do
   [ -e "$TMP/repo/$f" ] && seeded_optin="$seeded_optin $f"
 done
 if [ -z "$seeded_optin" ]; then

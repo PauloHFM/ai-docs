@@ -528,3 +528,27 @@
 - **Consequences:** No cap yet: the two instances are 190 and 128 lines; promotion decides one.
   A new test asserts install seeds neither opt-in template — the rule was prose until now.
   The repo with `SOURCES.md` joins the re-sync item in `TODO.md`.
+
+## ADR-022 — Investigations: one dated, frozen file per question (opt-in)
+
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Dated investigations — the evidence behind a decision — had no shape in the
+  standard. Without one, they accrete: one adopted repo has a 1,279-line file of appended
+  dated reviews. Habit 1 (ADR-019) now asks for trials on real data, which need a home.
+- **Options considered:**
+  1. **An opt-in `templates/INVESTIGATION.md`,** with a name-and-Status check in the cap script.
+  2. **In the core set** with an enforced per-file cap and a fifth `SESSION-END.md` question —
+     con: 2 `AGENTS.md` lines with none free; small libraries would rarely use it.
+  3. **A one-line convention, no template** — con: no shape, so files grow into logs again.
+- **Decision:** Option 1. `docs/investigations/YYYY-MM-DD-<topic>.md`, one per question, with
+  Status, question and scope, pinned inputs, method, results, counterexamples and rejected
+  explanations, what it does not establish, conclusion and where it went, reproduce. The cap
+  script, when that folder exists, fails an undated name or a missing or unknown Status.
+- **Why:** Owner: "lets do 1" — the recommendation. On freezing: "yeah, it can be frozen, and
+  checked if needed". Read two ways, both kept: a concluded file is frozen but re-runnable —
+  a re-check that matches adds one `Re-checked` line, a different result is a new file; and a
+  check enforcing the freeze is wanted when needed (`FUTURE.md`, as it needs git history).
+- **Consequences:** No line cap yet — one question per file is the size control until real
+  files exist. Tested against a real 162-line investigation, the sections mapped one-for-one;
+  status and "where it went" were what it lacked. Cap script stays v2 (unreleased).

@@ -62,6 +62,24 @@ setup; { echo "- [s](https://example.com) — a source whose note"; echo "  wrap
   > docs/REFERENCES.md
 check "REFERENCES.md counts an entry once, not its wrapped lines" 0 "docs/REFERENCES.md — 1/50 entries"
 
+inv() { mkdir -p docs/investigations; printf '# Why?\n\n%s\n' "$2" > "docs/investigations/$1"; }
+setup; inv 2026-10-24-flash-assists.md '**Status:** open'
+inv 2026-10-20-old-check.md '**Status:** superseded by 2026-10-24-flash-assists.md'
+check "dated investigations with a Status pass" 0 "docs/investigations — 2 dated"
+
+setup; inv 2026-10-24-x.md '**Status:** concluded 2026-10-25'
+printf '# index\n' > docs/investigations/README.md; printf '# tpl\n' > docs/investigations/TEMPLATE.md
+check "an investigation's README.md and TEMPLATE.md are not checked" 0 "docs/investigations — 1 dated"
+
+setup; inv flash-assists.md '**Status:** open'
+check "an undated investigation fails" 1 "name must be YYYY-MM-DD-<topic>.md"
+
+setup; inv 2026-10-24-flash.md 'no status here'
+check "an investigation without a Status line fails" 1 "no valid Status line"
+
+setup; inv 2026-10-24-flash.md '**Status:** done'
+check "an investigation with an unknown Status fails" 1 "no valid Status line"
+
 setup; { echo "## ADR-001 — fat"; for i in $(seq 1 45); do echo "line $i"; done; } > docs/DESIGN.md
 check "DESIGN.md ADR over 40 lines fails" 1 "cap 40"
 

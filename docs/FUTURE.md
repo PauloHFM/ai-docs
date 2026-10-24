@@ -26,6 +26,10 @@ rules have survived contact with a few real repos.
   **Constraint:** must only *fail*, never rewrite docs — auto-rewriting produces noise nobody
   reviews. (Size caps: **done**, `scripts/check-doc-caps.sh`.)
 
+- **Freeze check for concluded investigations** — fail when a file marked `concluded` changes
+  beyond its Status or a `Re-checked` line. *Why:* ADR-022 freezes them in prose only; the
+  check needs git history, which the cap script does not read today.
+
 ## Interesting, unproven
 
 - **GitHub template repo** — good for new projects, does nothing for existing ones, and locks
