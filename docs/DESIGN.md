@@ -500,3 +500,31 @@
   `MEMORY.md` pointer (2 → 1) paid for the two table rows. Cap script v1 → v2; with
   `AGENTS.md` v6 it needs the re-sync, and the re-run seeds the file in adopted repos. The
   shared entries are copies, so they can drift per repo; accepted, as such links rarely move.
+
+## ADR-021 — `CONCEPTS.md` as an opt-in template; REFERENCES gains a lookup order
+
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** Owner, of one adopted repo's `CONCEPTS.md` and `SOURCES.md`: "Maybe we should merge
+  those and do a template. This is where we have general concepts about the topic and it can
+  have 'sources/references' too". Another adopted repo had grown the same doc independently
+  (`GLOSSARY.md`), so two of three adopted repos wrote one unprompted.
+- **Options considered:**
+  1. **Merge into one `docs/DOMAIN.md`** replacing `REFERENCES.md` — con: decided vocabulary
+     and unvetted sources in one file; that repo's own docs keep them apart ("a preferred website is
+     a discovery priority, not automatic ground truth"); undoes ADR-020 a day later.
+  2. **`CONCEPTS.md` as an opt-in template; REFERENCES takes `SOURCES.md`'s best ideas.**
+  3. **`CONCEPTS.md` in the core set** — con: 2 more `AGENTS.md` lines with none free, and
+     repos with no real vocabulary get a placeholder.
+- **Decision:** Option 2. `templates/CONCEPTS.md`, not seeded: a Term · Means · Is not · Home
+  table, an optional model picture, naming conventions, old → new names. Its read trigger
+  sits commented in the `AGENTS.local.md` template, as JOURNEYS' does. REFERENCES gains a
+  lookup order (the list, then primary sources on the web, then ask) and an optional
+  per-source *Caution*.
+- **Why:** Owner: "Lets do option 2" — the AI's recommendation, accepted. Two instances
+  justify a template, not yet a rule for every repo. Columns are taken from both: the first repo's
+  "Is not", the second's "Home" and its stance "this file decides nothing … the home is
+  right".
+- **Consequences:** No cap yet: the two instances are 190 and 128 lines; promotion decides one.
+  A new test asserts install seeds neither opt-in template — the rule was prose until now.
+  The repo with `SOURCES.md` joins the re-sync item in `TODO.md`.

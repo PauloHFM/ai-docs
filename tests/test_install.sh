@@ -59,6 +59,17 @@ else
       "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
 fi
 
+# --- opt-in templates are copied by hand, never seeded (ADR-014, ADR-021) ----
+seeded_optin=""
+for f in docs/JOURNEYS.md docs/CONCEPTS.md; do
+  [ -e "$TMP/repo/$f" ] && seeded_optin="$seeded_optin $f"
+done
+if [ -z "$seeded_optin" ]; then
+  ok "opt-in templates are not seeded"
+else
+  bad "install seeded opt-in templates:$seeded_optin"
+fi
+
 # --- nothing lands in a tool-specific path (ADR-000, ADR-013) ---------------
 if [ -e "$TMP/repo/.claude" ]; then
   bad "install created .claude/" "$(find "$TMP/repo/.claude")"

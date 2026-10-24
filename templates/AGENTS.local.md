@@ -47,6 +47,11 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
   option is judged against the journeys it serves or breaks.
 -->
 
+<!-- OPT-IN (ai-docs ADR-021). Using docs/CONCEPTS.md? Copy templates/CONCEPTS.md from ai-docs
+     into docs/ and move the line below out of this comment. Otherwise delete the comment.
+- **Use the terms in `docs/CONCEPTS.md`.** Read it before naming anything — code, IDs, docs.
+-->
+
 ## Boundaries — ask before touching
 
 <!-- Beyond the universal list in AGENTS.md §1. Files, services, or flows that are

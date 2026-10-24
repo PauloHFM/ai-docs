@@ -17,7 +17,7 @@ Every item names a concrete outcome, not an area of concern.
 
 - [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
-- [ ] Re-sync the two adopted repos: `AGENTS.md` + `SESSION-END.md` v6, cap script v2. The
+- [ ] Re-sync the three adopted repos: `AGENTS.md` + `SESSION-END.md` v6, cap script v2. The
       re-run seeds `docs/REFERENCES.md`; fill its *This repo* part (ADR-020).
 
 ## Next
