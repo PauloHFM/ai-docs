@@ -3,7 +3,9 @@
 <!--
 WHY, not what. Append-only, dated, numbered ascending — new ADRs go at the END of
 the file. One decision per entry. Cap: 40 lines per ADR, no cap on the file.
-Superseding: mark the old entry `SUPERSEDED by ADR-NNN`, move it to docs/archive/DESIGN.md.
+Superseding: the old entry stays where it is, marked `SUPERSEDED by ADR-NNN`. Only a sentence
+of it superseded? Add a first line under the title: `Superseded in part by ADR-NNN: <which>`.
+A pick the owner has not confirmed is `Status: Proposed`, not Accepted.
 Never silently rewrite history — the rejected options are the most valuable part.
 
 Write an entry when a choice would be expensive to reverse, or when someone in six

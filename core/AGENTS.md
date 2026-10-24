@@ -1,4 +1,4 @@
-<!-- ai-docs: v8 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v9 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -18,7 +18,8 @@ same picture. This is not a preference; see §3.
 - State a recommendation and why — a menu without an opinion is not a plan.
 - Then **stop and ask.** Wait for the answer *and the reasoning behind it*; the reasoning is
   what gets recorded in `DESIGN.md`.
-- No production code. **Back each option with a trial on real data**: cheap, labeled, before/after.
+- No production code. **Back each option with a trial on real data** (not production data, §6):
+  cheap, labeled, before/after.
 
 **Executing** — the path is already agreed:
 
@@ -82,7 +83,7 @@ docs/DELEGATION.md, docs/SESSION-END.md — vendored machinery (§7, §2): not p
 | `FUTURE.md` | Ideas and maybes — explicitly not commitments | Human + AI |
 | `REFERENCES.md` | Where to look first when in doubt, and what each source settles | Human + AI |
 
-**These 8 are the default direction, not a mandate.** If a repo genuinely doesn't need one,
+**The 8 you own are the default direction, not a mandate.** If a repo genuinely doesn't need one,
 record that under *Deviations* in `AGENTS.local.md` and move on. **Never create an empty
 placeholder** — a file with nothing in it teaches everyone to stop opening files.
 
@@ -95,8 +96,9 @@ placeholder** — a file with nothing in it teaches everyone to stop opening fil
   the wrong suite reports green, which is worse than no command at all.
 - **One home per fact.** Decisions go in `DESIGN.md`, not `README.md`.
 - Docs change **in the same commit** as the code they describe.
-- `DESIGN.md` is append-only and dated. Superseded entries get `SUPERSEDED by ADR-NNN` and
-  move to `docs/archive/` — never silently deleted.
+- `DESIGN.md` is append-only and dated. A superseded entry stays in place, marked
+  `SUPERSEDED by ADR-NNN`; one superseded in part gets a first line saying which sentence.
+  A pick the owner has not confirmed is `Status: Proposed`.
 
 ---
 
@@ -111,6 +113,7 @@ fails the commit in pre-commit, and fails the build in CI where nothing can bypa
 | `AGENTS.local.md` | 150 lines | attention |
 | `README.md` | 200 lines | attention |
 | `DELEGATION.md` | 150 lines | attention |
+| `SESSION-END.md` | 150 lines | attention |
 | `ARCHITECTURE.md` | 300 lines | attention |
 | `DESIGN.md` | 40 lines per ADR; no file cap | rot |
 | `MEMORY.md` | 240 chars per entry; no file cap | rot |

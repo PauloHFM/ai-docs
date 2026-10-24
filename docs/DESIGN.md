@@ -342,6 +342,9 @@
 
 ## ADR-015 — The AI commits; the human pushes and asks for PRs
 
+> **Superseded in part by ADR-018:** the Decision's "The AI commits once the gates pass". The
+> rest stands: push and PR on request only, and no attribution.
+
 - **Date:** 2026-10-23
 - **Status:** Accepted (replaces §5's "the human commits and pushes"; extends ADR-012).
   Its "commit once the gates pass" is SUPERSEDED by ADR-018; the rest stands, so it stays here.
@@ -398,6 +401,9 @@
   between sessions, option 1 is the answer.
 
 ## ADR-017 — References: search them before raising a doubt
+
+> **Superseded in part by ADR-020:** the Decision's home, a section in `AGENTS.local.md`. The
+> search-first rule stands.
 
 - **Date:** 2026-10-24
 - **Status:** Accepted (amends §6's "Uncertain? Say so plainly"). Its home, `AGENTS.local.md`,
@@ -683,6 +689,34 @@
   core, MEMORY and README files 38 → 16. Stamp `v7`; adopted repos need a re-sync. The
   headroom item in `TODO.md` is done and deleted. Behaviour is not measured: this removes
   repetition, and no agent was run before and after.
+
+## ADR-029 — Superseded ADRs stay in place; the cap table lists every cap
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (replaces the "move to `docs/archive/`" rule in `AGENTS.md` §3; no earlier ADR
+  recorded that rule)
+- **Context:** §3 said a superseded entry moves to `docs/archive/`. "If a decision is reversed,
+  we will keep the old one around, but mark it as superseded." (Nygard); MADR's status field
+  takes "superseded by ADR-0123" in place. Here `docs/archive/` has never received an ADR, and
+  ADR-015 and ADR-017, superseded in part, sat in `DESIGN.md` with Decision text that §5 now
+  contradicts, while §3 sends the AI there "before reversing one". Separately, §4's table left
+  out the 150-line cap on `SESSION-END.md` that the script enforces (investigation rows 9, 10).
+- **Options considered:**
+  1. **Mark in place:** a first line `Superseded in part by ADR-NNN: <which sentence>`, and
+     `Status: Proposed` for a pick the owner has not confirmed. pro: matches both sources; the
+     reader meets the warning before the stale text / con: `DESIGN.md` never shrinks by moving.
+  2. **Keep the move and split partly superseded ADRs in two.** con: rewrites history, and the
+     move has never once been used.
+  3. **Leave it.** con: the rule and the practice disagree.
+- **Decision:** Option 1. The two existing partly superseded entries carry the marker. The §4
+  table gains the `SESSION-END.md` row, and the next commit adds a test that compares the table
+  with the script's caps.
+- **Why:** Owner: "commit and do all the recommendations you did there" and, for the rest,
+  "Lets do everything" — the recommended option, the AI's pick, accepted as argued.
+- **Consequences:** `AGENTS.md` v9, 190 lines. Two small wording fixes ride along in §1 ("not
+  production data") and §3 ("The 8 you own"), since the table has nine rows and `AGENTS.md`
+  is not one the repo owns. `Status: Proposed` is now the way to avoid same-day reversals
+  such as ADR-017 to ADR-020.
 
 ## ADR-028 — `AGENTS.md` imports `AGENTS.local.md`
 
