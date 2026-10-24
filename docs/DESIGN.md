@@ -371,3 +371,27 @@
   §5 was rewritten inside its own five lines, so the 200-line cap held. Commits carry the git
   user's identity, so git cannot tell the AI's commits from the owner's — the owner's review
   is the accountability. The session cost summary is a separate, open question.
+
+## ADR-016 — Session cost goes in the end-of-session report, from the transcript
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (extends ADR-011; keeps ADR-010)
+- **Context:** Owner: "Every end-session should have a clear summary of its cost and resource
+  usage (sub agents, which models, cache usage, input size, output size, total cost)". A
+  session had already produced one unprompted; nothing in `SESSION-END.md` asked for it.
+- **Options considered:**
+  1. **A vendored `scripts/session-cost.py`** — same numbers every run, testable / con: a
+     new shipped file for something a session already does on request. The AI's pick.
+  2. **The code inline in `SESSION-END.md`** — con: about 145/150 lines, half of it Python.
+  3. **An instruction only** — what to report and where the data is; the session reads its
+     own transcript. pro: one bullet, no machinery / con: each session writes its own parser.
+  4. **Store it** (`docs/costs.csv`, a commit trailer) — con: telemetry, not project context.
+- **Decision:** Option 3. One bullet in *Then*: per model, main and subagents apart — calls,
+  input, cache read/write, output, dollars at dated list prices — then total, subagent share,
+  duration, cache hit rate, headless runs. Chat only. No data or no prices: say so.
+- **Why:** Owner: "I asked claude session to give me costs, it is giving me, without needing
+  scripts or anything" — the capability exists already; the doc only has to ask for it.
+- **Consequences:** The bullet names the one trap a session hits: the transcript repeats
+  each message (80 usage entries for 34 messages here), so a plain sum more than doubles
+  it. Claude-Code-specific path; other tools report what they expose. If the numbers drift
+  between sessions, option 1 is the answer.

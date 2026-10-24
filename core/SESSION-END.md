@@ -71,3 +71,10 @@ every few weeks by whoever reads the same article next.
 - **Report what you wrote and what you skipped**, per question, in one line each. "Nothing for
   `DESIGN.md` — no alternative was on the table" is a complete and useful answer. Silence is
   not: an untouched file reads the same whether nothing happened or nobody checked.
+- **End with what the session cost** — in the chat, not a file. Per model, main agent and
+  subagents apart: calls, input, cache read, cache write, output tokens, and dollars at API
+  list prices (say their date). Then the total, the subagents' share, duration, cache hit
+  rate, and any headless runs. Claude Code keeps usage in the transcript,
+  `~/.claude/projects/<dir>/<session>.jsonl`, subagents under `<session>/subagents/`; one
+  message appears there several times, so count each message id once. No data, or no
+  current prices? Say so — never estimate.
