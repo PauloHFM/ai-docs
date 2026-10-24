@@ -33,6 +33,14 @@ exposes an approval API. Used by the finance team through the web frontend.
 | Security scan | `uv run bandit -r src && uv run pip-audit` |
 | All gates | `make check` |
 
+## References
+
+- [FastAPI](https://fastapi.tiangolo.com) — routing, dependencies, request validation.
+- [SQLAlchemy 2.0](https://docs.sqlalchemy.org/en/20/) — async sessions, the 2.0 query style.
+- [Pydantic v2](https://docs.pydantic.dev/latest/) — validators and model config; v1 answers
+  found online are wrong here.
+- `docs/specs/po-matching.md` — finance's matching rules. The code follows it, never the reverse.
+
 ## Layout
 
 ```

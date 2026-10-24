@@ -180,7 +180,7 @@ Rest of the contract — format, pointer-vs-duplication, lifecycle review — is
 - Reference code as `path/to/file.py:42` so it's clickable.
 - Report: what changed, how it was verified, what was skipped. No filler.
 - Never use production data or real credentials. `.env.example` current, `.env` never committed.
-- Uncertain? Say so plainly instead of guessing confidently.
+- Doubt? Search **References** in `AGENTS.local.md` first. Unresolved? Say so, and where you looked.
 
 ---
 

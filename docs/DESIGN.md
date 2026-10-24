@@ -395,3 +395,29 @@
   each message (80 usage entries for 34 messages here), so a plain sum more than doubles
   it. Claude-Code-specific path; other tools report what they expose. If the numbers drift
   between sessions, option 1 is the answer.
+
+## ADR-017 — References: search them before raising a doubt
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (amends §6's "Uncertain? Say so plainly")
+- **Context:** Owner: "if the agent has any doubts, should first search those references, and
+  if nothing found, then yes, keep as a doubt" — a doubt is legitimate only once the sources
+  have been checked. §6 said "say so" with no step before it, so the AI could raise a doubt
+  that one lookup would have settled.
+- **Options considered:**
+  1. **A `## References` section in `AGENTS.local.md`** — pro: read first every session, so
+     the list is in view when a doubt arises; per repo, as sources are; no new file / con: an
+     attention file (150 lines), so a long list has to move out.
+  2. **A new `docs/REFERENCES.md`** — pro: room to grow / con: an 8th doc needs a §3 row, a
+     cap and a trigger in a file at 199/200, for lists that are usually short.
+  3. **In `README.md`** — con: not in the read order, so the trigger never meets the list.
+- **Decision:** Option 1. §6 now reads "Doubt? Search **References** in `AGENTS.local.md`
+  first. Unresolved? Say so, and where you looked." The template carries the section and its
+  authoring rules; past ~15 lines it moves to `docs/REFERENCES.md` (§4 step 3). The repo's
+  own doc set is not listed there — the read order already covers it.
+- **Why:** The owner left the home open ("somewhere"); option 1 is the AI's pick. "And where
+  you looked" makes the search visible, so a skipped one shows: a named step, not a sentence
+  (MEMORY, 2026-09-12).
+- **Consequences:** `AGENTS.md` stays v6 (unreleased) and at 199/200 — the line was swapped,
+  not added. Adopted repos add the section by hand (`TODO.md`). Every URL listed in this
+  repo's own section resolved when checked on 2026-10-24.
