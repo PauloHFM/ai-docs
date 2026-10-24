@@ -1,6 +1,6 @@
 # Does each rule, file and reference in ai-docs still earn its place against the 21 sources it cites?
 
-**Status:** open
+**Status:** concluded 2026-10-24
 
 ## Question and scope
 
@@ -126,7 +126,7 @@ True: Conventional Commits (only `feat` and `fix` are in the spec; the other typ
 
 Most of the standard holds against its sources: 14 of 21 summaries are true, the 200-line cap matches Anthropic's stated target, and one visible instruction file plus rules-as-checks is what the sources recommend. The weaknesses sit where the sources document how the tool actually behaves: what gets loaded (rows 1, 2, 6), rules that are still prose though a check is possible (3, 4, 10), and duplication that costs attention every session (5, 11).
 
-Decided 2026-10-24, after this report was committed: the owner took the recommended option for rows 1-5 ("commit and do all the recommendations you did there"). Row 1 → ADR-024; row 2, after a headless trial, import `AGENTS.local.md` only → ADR-028; row 3 → ADR-026; row 4 → ADR-025; row 5 → ADR-027. The `MEMORY.md` entry for row 1 was written. Rows 6-14 are undecided and sit in one `TODO.md` item; **Status** stays open until they are. `CONCEPTS.md`: nothing.
+Decided 2026-10-24, after this report was committed: the owner took the recommended option for every row ("commit and do all the recommendations you did there", then "Lets do everything"). Row 1 → ADR-024. Row 2, after a headless trial, import `AGENTS.local.md` only → ADR-028. Row 3 → ADR-026. Row 4 → ADR-025. Row 5 → ADR-027. Row 6 → a README block. Row 7 → the `REFERENCES.md` one-liners, with Diátaxis dropped. Row 8 → `SESSION-END.md` v7. Row 9 → ADR-029. Row 10 → `tests/test_doc_caps.sh`: all 6 caps are now caught, from 3 of 6. Row 11 → ADR-030. Row 12 → fixed in place. Row 13 → `pointer.md` and the installer advice. Row 14 → `DELEGATION.md` v5. The `MEMORY.md` entry for row 1 was written. Left for later at the owner's request: re-syncing the adopted repos and checking them for a shadowing `CLAUDE.md` (`TODO.md`). `CONCEPTS.md`: nothing.
 
 ## Reproduce
 
