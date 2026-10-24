@@ -7,5 +7,8 @@
 .env.*
 !.env.example
 
-# test scratch
-tests/.tmp/
+# test scratch (the suites remove these; an aborted run would leave them)
+tests/.tmp*/
+
+# worktrees the coding tool creates inside the repo
+.claude/worktrees/
