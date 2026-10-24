@@ -1,4 +1,4 @@
-<!-- ai-docs: v4 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v5 — vendored file, do not edit here. Bump on every change to this file. -->
 # DELEGATION — running work on cheaper models
 
 Companion to `AGENTS.md` §7. The parent orchestrates and does all the thinking; cheaper
@@ -17,8 +17,9 @@ independent defects in disjoint files, backlog audits, bounded analysis run in t
 - [ ] Acceptance is a command that exits 0.
 - [ ] Outside every *Boundaries* entry in `AGENTS.local.md`.
 
-Do **not** delegate: whole-tree sweeps; anything needing a judgement you have not made yet;
-work with a dependency chain; docs for code changing at the same time — sequence those last.
+Do **not** delegate: whole-tree sweeps that edit (a read-only fan-out is fine, see §4);
+anything needing a judgement you have not made yet; work with a dependency chain; docs for
+code changing at the same time — sequence those last.
 
 ## 2. Decide before dispatching
 
@@ -97,6 +98,13 @@ The last three catch the *parent's* mistakes and routinely yield as much as the 
 A paraphrased error is a failed delegation — re-request the real output. For a from-scratch test
 file, also ask for a whole-file-revert result ("13 of 101 pass against the old code"): one
 number proving the suite is not vacuous.
+
+**Research, not edits.** For a read-only fan-out over sources or files, FILES becomes "write
+only to this scratch directory", and the report is one line per claim — `Q|id|exact quote|where`
+— plus the path of the saved copy each quote came from. The parent matches every quote against
+that copy (`grep -F`, or a short script) and re-reads the ones it will cite; a quote that does
+not match is a failed delegation. A Claude Code subagent already has `AGENTS.md` and
+`AGENTS.local.md` loaded, and still cannot see this conversation.
 
 ## 5. The loop, and the parent's job afterwards
 
