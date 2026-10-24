@@ -14,6 +14,7 @@ setup() {                      # fresh fixture dir with a minimal passing doc se
   printf 'x\n' > AGENTS.local.md
   printf -- '- [ ] one\n' > docs/TODO.md
   printf -- '- **idea** — why: x\n' > docs/FUTURE.md
+  printf -- '- [spec](https://example.com) — settles x\n' > docs/REFERENCES.md
   printf -- '- 2026-08-10 — Short. Why it matters: nothing.\n' > docs/MEMORY.md
   printf '## ADR-001 — x\nshort\n' > docs/DESIGN.md
 }
@@ -35,7 +36,8 @@ check() {
 
 setup; check "clean doc set passes" 0 "Doc caps ok"
 
-setup; rm -f README.md AGENTS.local.md docs/TODO.md docs/FUTURE.md docs/MEMORY.md docs/DESIGN.md
+setup; rm -f README.md AGENTS.local.md docs/TODO.md docs/FUTURE.md docs/MEMORY.md docs/DESIGN.md \
+             docs/REFERENCES.md
 check "missing files are skipped, not failed" 0 "Doc caps ok"
 
 setup; printf 'x\n%.0s' $(seq 1 160) > AGENTS.local.md
@@ -52,6 +54,13 @@ check "TODO.md over 30 open items fails" 1 "cap 30"
 
 setup; for i in $(seq 1 55); do echo "- idea $i"; done > docs/FUTURE.md
 check "FUTURE.md over 50 items fails" 1 "cap 50"
+
+setup; for i in $(seq 1 55); do echo "- [s$i](https://example.com/$i) — x"; done > docs/REFERENCES.md
+check "REFERENCES.md over 50 entries fails" 1 "docs/REFERENCES.md — 55 entries (cap 50)"
+
+setup; { echo "- [s](https://example.com) — a source whose note"; echo "  wraps onto a second line"; } \
+  > docs/REFERENCES.md
+check "REFERENCES.md counts an entry once, not its wrapped lines" 0 "docs/REFERENCES.md — 1/50 entries"
 
 setup; { echo "## ADR-001 — fat"; for i in $(seq 1 45); do echo "line $i"; done; } > docs/DESIGN.md
 check "DESIGN.md ADR over 40 lines fails" 1 "cap 40"

@@ -343,7 +343,8 @@
 ## ADR-015 — The AI commits; the human pushes and asks for PRs
 
 - **Date:** 2026-10-23
-- **Status:** Accepted (replaces §5's "the human commits and pushes"; extends ADR-012)
+- **Status:** Accepted (replaces §5's "the human commits and pushes"; extends ADR-012).
+  Its "commit once the gates pass" is SUPERSEDED by ADR-018; the rest stands, so it stays here.
 - **Context:** A handoff prompt from an adopted repo listed the owner's habits, one being "stage
   with `git add`, suggest a message, never commit". Owner: "Its not that AI never should add
   and commit. AI may commit and even open PRs, if they are valid, human should just review
@@ -399,7 +400,8 @@
 ## ADR-017 — References: search them before raising a doubt
 
 - **Date:** 2026-10-24
-- **Status:** Accepted (amends §6's "Uncertain? Say so plainly")
+- **Status:** Accepted (amends §6's "Uncertain? Say so plainly"). Its home, `AGENTS.local.md`,
+  is SUPERSEDED by ADR-020; the search-first rule stands, so it stays here.
 - **Context:** Owner: "if the agent has any doubts, should first search those references, and
   if nothing found, then yes, keep as a doubt" — a doubt is legitimate only once the sources
   have been checked. §6 said "say so" with no step before it, so the AI could raise a doubt
@@ -421,3 +423,80 @@
 - **Consequences:** `AGENTS.md` stays v6 (unreleased) and at 199/200 — the line was swapped,
   not added. Adopted repos add the section by hand (`TODO.md`). Every URL listed in this
   repo's own section resolved when checked on 2026-10-24.
+
+## ADR-018 — The AI proposes each commit and waits for the human's OK
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (supersedes ADR-015's "commit once the gates pass"; the rest of ADR-015
+  stands — push and PR on request only, no attribution ever)
+- **Context:** Owner, after ADR-015 had run for three commits: "Im not liking the commit
+  rule... lets revert to ask before commiting". No further reason was given.
+- **Options considered:**
+  1. **Back to the original §5** — the human commits; the AI only suggests a message. con:
+     the human retypes what the AI already holds; not what the owner asked for.
+  2. **The AI proposes the files and the message, and commits on OK.**
+  3. **Keep ADR-015** and review afterwards — con: the owner's objection.
+- **Decision:** Option 2. The AI stages the change (`git add`), runs every gate on what is
+  staged — tests and pre-commit — then lists the staged files and the message and ends with
+  *"OK to commit — or what should I add or remove?"* On OK it commits; on changes it applies
+  them and asks again. It is the last item of `SESSION-END.md`'s *Then* list.
+- **Why:** Owner: "AI commits and gives which files is being commited and which commite
+  message, and person just says OK or NOK (add this and that etc)" — the human approves each
+  commit before it exists but does none of the typing. On the wording: "make the message to
+  the user always ask 'what to add or remove'" — one fixed question, so the approval point
+  is never buried in a report. And on the order: "git add do all tests and pre commits, then
+  propose a commit message, show files that changed" — staging first means the gates check
+  exactly what will be committed; pre-commit skips untracked files (an adopted repo's MEMORY.md).
+- **Consequences:** §5, §2 and `SESSION-END.md` changed; still v6, unreleased. The three
+  commits made under ADR-015 stand. Room in `AGENTS.md` came from ADR-019's folds.
+
+## ADR-019 — Four working habits move into the vendored rules
+
+- **Date:** 2026-10-24
+- **Status:** Accepted
+- **Context:** An adopted repo's handoff prompt (2026-10-15) listed how the owner works. Five
+  habits had no home in any doc, so they lived only in prompts — context ADR-000 says does
+  not exist. The fifth, staging, became ADR-015 and then ADR-018.
+- **Options considered:**
+  1. **Core: `AGENTS.md` and `SESSION-END.md`**, each as a swap for an existing line.
+  2. **A "How the owner works" section in the `AGENTS.local.md` template** — con: one owner
+     across every repo, so the copies drift; exactly what vendoring prevents.
+  3. **Park in `FUTURE.md`** until a second repo shows them — con: they stay prompt-only.
+- **Decision:** Option 1. §1: "Back each option with a trial on real data". §2: "Can a rule be
+  a test, lint rule, validator or hook? Then make it one". §7: "Whatever an agent hands back
+  is a claim". `SESSION-END.md` §2: "Quote the human, then say in plain words what they
+  meant"; the `DESIGN.md` template's *Why* field says the same.
+- **Why:** Owner, on each: trials — "this is really good. we should put it"; quoting — "yes
+  ok", after "direct quoting is good if there's explanation too"; agents' claims — "yes";
+  checks — "we need code tests whenever possible. keep it clear in the instructions", i.e. a
+  test is the default, so the line is a bold question rather than soft guidance.
+- **Consequences:** `AGENTS.md` stays at 199/200. Room came from folding §2's session-end
+  bullet (its second line repeated `SESSION-END.md`) and §7's rationale to one line each.
+  The checks habit covers rules that guard correctness: ADR-016 kept a report as prose by
+  the owner's choice.
+
+## ADR-020 — References get their own file, `docs/REFERENCES.md`
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (supersedes ADR-017's home; its search-first rule stands)
+- **Context:** ADR-017 put References in `AGENTS.local.md`, the AI's pick. Owner: "Maybe
+  References should live somewhere else" — and, offered three homes: "Lets put in
+  REFERENCES.md".
+- **Options considered:**
+  1. **Keep them in `AGENTS.local.md`** — con: shares a 150-line attention cap with the rules;
+     a research-heavy repo outgrows it.
+  2. **A `docs/REFERENCES.md` per repo, seeded with the shared sources.**
+  3. **Shared sources in a vendored `core/REFERENCES.md`, repo ones in `AGENTS.local.md`** —
+     con: two places to search, and a fourth vendored file.
+- **Decision:** Option 2, an 8th doc: a §3 row, a cap of 50 entries (rot — links die, sources
+  date), enforced by `check-doc-caps.sh` v2, seeded by `install.sh` from
+  `templates/REFERENCES.md` with five shared sources and a *This repo* section. One line per
+  source: what it is, and what it settles. §6: "Doubt? Search `docs/REFERENCES.md` first."
+- **Why:** The owner took the recommendation: references are lookup material, not rules, and
+  `AGENTS.local.md`'s cap exists to keep rules readable. Then: "Lets find some referecences
+  for this repo of docs for AI" — this repo's list holds 21 sources, every URL checked and
+  listed where it lands after redirects; eight had moved.
+- **Consequences:** `AGENTS.md` stays at 199/200 — the header (3 → 2 lines) and the
+  `MEMORY.md` pointer (2 → 1) paid for the two table rows. Cap script v1 → v2; with
+  `AGENTS.md` v6 it needs the re-sync, and the re-run seeds the file in adopted repos. The
+  shared entries are copies, so they can drift per repo; accepted, as such links rarely move.

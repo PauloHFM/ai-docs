@@ -17,7 +17,7 @@ core/       VENDORED — copied byte-identical into every repo, refreshed on eve
   SESSION-END.md    the wrap-up pass: what the session learned, and which doc gets it
 templates/  SEEDED — copied once if absent, then owned and edited by that repo
   AGENTS.local.md   repo-specific stack, commands, quirks
-  README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
+  README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md  REFERENCES.md
   JOURNEYS.md       PILOT, not seeded — user journeys; copy into docs/ by hand (ADR-014)
   pointer.md        the stub a tool-specific path may hold instead of context
   examples/         filled-in reference versions (Python)
@@ -73,7 +73,7 @@ parent directory, so commits land elsewhere), an existing `.pre-commit-config.ya
 caps hook, and tool-specific context paths like `.github/copilot-instructions.md` that
 ADR-000 says may hold a pointer but never context. Warnings only — it never edits them.
 
-**Only create the files the repo will actually use.** All 7 is the default direction, not a
+**Only create the files the repo will actually use.** All 8 is the default direction, not a
 mandate; skipping one is fine if it's recorded under *Deviations* in `AGENTS.local.md`.
 An empty placeholder is worse than a missing file — it teaches everyone to stop opening files.
 

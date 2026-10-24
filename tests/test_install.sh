@@ -39,7 +39,7 @@ run_install "$TMP/repo"
 want_exit "install exits 0" 0
 missing=""
 for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
-         docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md \
+         docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md docs/REFERENCES.md \
          docs/SESSION-END.md scripts/check-doc-caps.sh .pre-commit-config.yaml .yamllint \
          .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"

@@ -1,6 +1,6 @@
 # AGENTS.local.md — repo-specific rules
 
-**Doc set:** 5 of 7 — see *Deviations*
+**Doc set:** 6 of 8 — see *Deviations*
 
 ## What this is
 
@@ -25,19 +25,6 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 
 There is no coverage threshold or mutation testing: the only executable code is two scripts,
 each covered by its own suite in `tests/`.
-
-## References
-
-- [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/) — commit format (§5).
-- [agents.md](https://agents.md) — the open convention the entry file's name follows.
-- [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
-  — the ADR shape `DESIGN.md` uses.
-- [pre-commit](https://pre-commit.com) — hook config, `language: script`, what `--all-files` sees.
-- [ShellCheck wiki](https://www.shellcheck.net/wiki/) — what each `SCxxxx` warning means.
-- [Claude Code settings](https://code.claude.com/docs/en/settings) — tool config such as
-  `attribution` and `cleanupPeriodDays`.
-- [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing) — list prices for
-  the session cost report (`SESSION-END.md`).
 
 ## Layout
 

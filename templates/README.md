@@ -51,5 +51,6 @@ cp .env.example .env    # fill in the required values
 | [docs/MEMORY.md](docs/MEMORY.md) | Gotchas and hard-won lessons |
 | [docs/TODO.md](docs/TODO.md) | Committed work |
 | [docs/FUTURE.md](docs/FUTURE.md) | Ideas and maybes |
+| [docs/REFERENCES.md](docs/REFERENCES.md) | Where to look first: sources and what each settles |
 
 ## License

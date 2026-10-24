@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ai-docs: v1 — vendored file, do not edit here. Bump on every change to this file.
+# ai-docs: v2 — vendored file, do not edit here. Bump on every change to this file.
 # Enforces the documentation caps from AGENTS.md §4.
 # Missing files are skipped — repos may legitimately deviate (record it in AGENTS.local.md).
 #
@@ -50,6 +50,16 @@ if [ -f docs/FUTURE.md ]; then
     note "delete the oldest untouched ideas"
   else
     ok "docs/FUTURE.md — $n/50 items"
+  fi
+fi
+
+if [ -f docs/REFERENCES.md ]; then
+  n=$(grep -c '^- ' docs/REFERENCES.md || true)
+  if [ "$n" -gt 50 ]; then
+    bad "docs/REFERENCES.md — $n entries (cap 50)"
+    note "delete the sources that no longer settle anything"
+  else
+    ok "docs/REFERENCES.md — $n/50 entries"
   fi
 fi
 

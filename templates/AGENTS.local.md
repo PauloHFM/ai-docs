@@ -7,7 +7,7 @@ Cap: 150 lines. Commands must be copy-pasteable and actually work.
 Delete any section that doesn't apply — do not leave it empty with "N/A".
 -->
 
-**Doc set:** all 7 <!-- or: minimal — see Deviations -->
+**Doc set:** all 8 <!-- or: minimal — see Deviations -->
 
 ## What this is
 
@@ -32,14 +32,6 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 | Mutation tests (critical modules) | |
 | Security scan | |
 
-## References
-
-<!-- Where to look before asking. When the AI has a doubt it searches these first
-     (AGENTS.md §6), and only then raises it. One line each: the source, and what it
-     settles — official docs, specs, standards, the domain's authoritative sources,
-     internal docs. URLs or repo paths. This repo's own doc set is not listed; the read
-     order covers it. Past ~15 lines? Move it to docs/REFERENCES.md, leave a pointer. -->
-
 ## Layout
 
 <!-- Only the directories an AI would guess wrong about. Not a full tree. -->
@@ -62,6 +54,6 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 
 ## Deviations from the standard doc set
 
-<!-- Which of the 7 files this repo skips, and why. Example:
+<!-- Which of the 8 files this repo skips, and why. Example:
      - No DESIGN.md — single-purpose script, no decisions worth defending.
 -->

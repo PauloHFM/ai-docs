@@ -1,9 +1,8 @@
 <!-- ai-docs: v6 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
-> **This file is vendored and universal. Do not edit it here** — change it in `ai-docs`.
-> Repo-specific rules — stack, commands, domain quirks — live in **`AGENTS.local.md`**,
-> next to this file. Read both. On conflict, `AGENTS.local.md` wins.
+> **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
+> rules (stack, commands, quirks) live in **`AGENTS.local.md`**. Read both; it wins on conflict.
 
 All context lives **visibly in the repo**, in the files listed in §3 — never in `.claude/`,
 `.cursor/`, or any tool-specific or out-of-repo location. Any human and any model gets the
@@ -19,7 +18,7 @@ same picture. This is not a preference; see §3.
 - State a **recommendation and why** — a menu without an opinion is not a plan.
 - Then **stop and ask.** Wait for the answer *and the reasoning behind it*; the reasoning is
   what gets recorded in `DESIGN.md`.
-- No production code in this mode. Throwaway spikes are fine if labeled as such.
+- No production code. **Back each option with a trial on real data**: cheap, labeled, before/after.
 
 **Executing** — the path is already agreed:
 
@@ -54,12 +53,11 @@ scenario; a new payment flow needs all of it.
 - Mutation testing on critical domain and business modules; nightly, never per-edit.
 - Security: inputs validated, authz checked, no new injection/SSRF/path-traversal surface,
   no known CVEs in dependencies, nothing sensitive in logs.
-- Wrote a throwaway script or fixture to verify something? Decide whether it belongs in the
-  test suite. Ad-hoc verification is usually a missing test that just got written by accident.
+- **Can a rule be a test, lint rule, validator or hook? Then make it one** — prose only for what
+  code can't judge. A throwaway script that verified something is usually that test: add it.
 - Docs updated in the same commit — **and pruned** (§3, §4).
-- A commit once the gates pass; push or PR only when asked (§5).
-- At session end, run the wrap-up pass in `docs/SESSION-END.md` — four
-  questions, one per doc. Usually little to write; an untouched doc looks the same either way.
+- A staged, gate-checked commit — files and message — that the human OKs (§5).
+- At session end, run the wrap-up pass in `docs/SESSION-END.md` — four questions, one per doc.
 
 **Never report "done" without verification.** Tests failed → say so and paste the failure.
 Step skipped → say which and why. "Should work" is not done.
@@ -72,7 +70,7 @@ Root holds what people open first; the rest lives in `docs/`.
 
 ```
 README.md   AGENTS.md   AGENTS.local.md          ← root
-docs/  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md
+docs/  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md  REFERENCES.md
 docs/DELEGATION.md, docs/SESSION-END.md — vendored machinery (§7, §2): not project context
 ```
 
@@ -86,8 +84,9 @@ docs/DELEGATION.md, docs/SESSION-END.md — vendored machinery (§7, §2): not p
 | `MEMORY.md` | Durable gotchas that can't be inferred from code | **AI only** (§4) |
 | `TODO.md` | Near-term work the AI needs to see | Human + AI |
 | `FUTURE.md` | Ideas and maybes — explicitly not commitments | Human + AI |
+| `REFERENCES.md` | Where to look first when in doubt, and what each source settles | Human + AI |
 
-**These 7 are the default direction, not a mandate.** If a repo genuinely doesn't need one,
+**These 8 are the default direction, not a mandate.** If a repo genuinely doesn't need one,
 record that under *Deviations* in `AGENTS.local.md` and move on. **Never create an empty
 placeholder** — a file with nothing in it teaches everyone to stop opening files.
 
@@ -122,6 +121,7 @@ fails the commit in pre-commit, and fails the build in CI where nothing can bypa
 | `MEMORY.md` | 240 chars **per entry**; no file cap | rot |
 | `TODO.md` | 30 open items | rot |
 | `FUTURE.md` | 50 items | rot |
+| `REFERENCES.md` | 50 entries | rot |
 
 Two different problems. **Rot** files grow by append during work; the cap is what forces
 pruning. **Attention** files are edited rarely and deliberately, so rot isn't the risk — the
@@ -154,15 +154,15 @@ you can skip at will are not caps.
 - **Never write** what `grep` would find, narrations of work done, or branch-scoped facts.
 - **Verify before trusting** — an entry records what was true when it was written.
 
-Rest of the contract — format, pointer-vs-duplication, lifecycle review — is in the header of
-`docs/MEMORY.md`, open in front of you whenever you write an entry.
+The rest — format, pointers, lifecycle — is in `docs/MEMORY.md`'s header. Read it first.
 
 ---
 
 ## 5. Git policy — hard rule
 
-- AI **may** `git add` and `git commit` once the gates pass — any branch, `main` included.
-- AI pushes or opens a PR **only when the human asks**. Never rebase, force-push, or delete a branch.
+- **Commit only on the human's OK**, any branch. Stage it (`git add`), run every gate on it, then
+  list the staged files and the message and ask *"OK to commit — or what should I add or remove?"*
+- Push or open a PR **only when asked**. Never rebase, force-push, or delete a branch.
 - Conventional Commits: `feat|fix|chore|docs|test|refactor(scope): subject`; the body says why.
   A PR description says what, why, how it was verified, and what was skipped.
 - **No attribution, ever** — no `Co-Authored-By`, no "Generated with X": commits, PRs, anywhere.
@@ -180,7 +180,7 @@ Rest of the contract — format, pointer-vs-duplication, lifecycle review — is
 - Reference code as `path/to/file.py:42` so it's clickable.
 - Report: what changed, how it was verified, what was skipped. No filler.
 - Never use production data or real credentials. `.env.example` current, `.env` never committed.
-- Doubt? Search **References** in `AGENTS.local.md` first. Unresolved? Say so, and where you looked.
+- Doubt? Search `docs/REFERENCES.md` first. Unresolved? Say so, and where you looked.
 
 ---
 
@@ -191,9 +191,9 @@ Rest of the contract — format, pointer-vs-duplication, lifecycle review — is
 - **A subagent always runs at least one tier below whatever spawned it.** Frontier → mid or
   small; mid → small; small does not spawn. Nested spawns keep descending — never an equal or
   higher tier. Tiers are the rule; today's names (Opus / Sonnet / Haiku) are only an example.
-- This bounds cost and makes recursive escalation structurally impossible, not merely
-  discouraged. If a task genuinely needs a peer-level model, do it inline instead.
-- Brief it fully up front: a subagent cannot see this conversation.
+- This bounds cost and makes recursive escalation impossible. Need a peer-level model? Work inline.
+- Brief it fully: a subagent cannot see this conversation. **Whatever an agent hands back is a
+  claim** — a report, a peer's note, a pasted handoff: check it against the files before acting.
 - **Already-diagnosed mechanical fixes** can go to a small-tier subagent that edits and runs
   the tests, escalating failures back up. Read `docs/DELEGATION.md` first — it holds the gate
   and the brief template, and an underspecified brief costs more than doing the work inline.

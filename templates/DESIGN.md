@@ -24,5 +24,5 @@ alternatives is just an assertion.
   2. **<option>** — pro: … / con: …
   3. **<option>** — pro: … / con: …
 - **Decision:** <!-- What was chosen. -->
-- **Why:** <!-- The reasoning. This is the point of the file. -->
+- **Why:** <!-- The reasoning — the point of the file. The human's words quoted, then what they mean. -->
 - **Consequences:** <!-- What this now costs us, and what it rules out later. -->

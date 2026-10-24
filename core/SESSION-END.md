@@ -32,8 +32,10 @@ A decision is recordable when someone could reasonably have chosen otherwise. Th
 options are the valuable half — they are what stops the same debate next quarter.
 
 - Was a real alternative on the table and turned down? That is an ADR, even a three-line one.
-- Did the human's *reasoning* differ from the recommendation? Record their reasoning, not
-  yours. That difference is the whole point of the record.
+- **Quote the human, then say in plain words what they meant** — their phrasing is often terse,
+  and a bare quote leaves the next reader guessing. Did their reasoning differ from the
+  recommendation? Record theirs, not yours: that difference is the whole point of the record.
+  Did you pick something they left open? Say so, so it is clear whose decision it was.
 - Append-only and dated. Next free `ADR-NNN`, ≤40 lines: context / options / decision / why /
   consequences. Superseding an old ADR means marking it `SUPERSEDED by ADR-NNN`, never
   deleting it.
@@ -67,14 +69,17 @@ every few weeks by whoever reads the same article next.
 - **Run the cap check** (`scripts/check-doc-caps.sh`). At a cap, the ladder in `AGENTS.md` §4
   applies: summarize harder → move detail to the doc that owns it → split. The cap does not
   move.
-- **Commit once the gates pass** — `AGENTS.md` §5. Push or open a PR only when asked.
 - **Report what you wrote and what you skipped**, per question, in one line each. "Nothing for
   `DESIGN.md` — no alternative was on the table" is a complete and useful answer. Silence is
   not: an untouched file reads the same whether nothing happened or nobody checked.
-- **End with what the session cost** — in the chat, not a file. Per model, main agent and
+- **Report what the session cost** — in the chat, not a file. Per model, main agent and
   subagents apart: calls, input, cache read, cache write, output tokens, and dollars at API
   list prices (say their date). Then the total, the subagents' share, duration, cache hit
   rate, and any headless runs. Claude Code keeps usage in the transcript,
   `~/.claude/projects/<dir>/<session>.jsonl`, subagents under `<session>/subagents/`; one
   message appears there several times, so count each message id once. No data, or no
   current prices? Say so — never estimate.
+- **Last, stage and propose the commit** — `git add` the change, run every gate on what is
+  staged, then list the staged files and the message and end with
+  *"OK to commit — or what should I add or remove?"* Commit on OK (`AGENTS.md` §5); push or
+  open a PR only when asked.
