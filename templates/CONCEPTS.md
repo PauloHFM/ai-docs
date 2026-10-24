@@ -2,8 +2,9 @@
 
 <!--
 OPT-IN (ai-docs ADR-021), not seeded. Copy into docs/ when the project has its own vocabulary:
-a domain, a data model, terms people would otherwise use loosely. Then move the read trigger
-out of the comment in AGENTS.local.md, so every session uses these words.
+a domain, a data model, terms people would otherwise use loosely. Then add this to the
+Conventions in AGENTS.local.md, so every session uses these words:
+  - **Use the terms in `docs/CONCEPTS.md`.** Read it before naming anything — code, IDs, docs.
 
 ONE MEANING PER TERM. A word used in two senses is two terms, or a defect to fix.
 EVERY TERM HAS A HOME — where its meaning was decided: an ADR in DESIGN.md, a spec, a source in

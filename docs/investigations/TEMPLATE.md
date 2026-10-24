@@ -3,7 +3,10 @@
 <!--
 OPT-IN (ai-docs ADR-022). One file per question: docs/investigations/YYYY-MM-DD-<topic>.md,
 dated the day it started. Copy this file once to docs/investigations/TEMPLATE.md, then copy
-that to start each investigation. The cap script checks every name and Status line.
+that to start each investigation. The cap script checks every name and Status line. Then add
+this to the Conventions in AGENTS.local.md:
+  - **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
+    `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
 
 STATUS — the line under the title, exactly one of:
   **Status:** open

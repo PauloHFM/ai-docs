@@ -718,6 +718,33 @@
   is not one the repo owns. `Status: Proposed` is now the way to avoid same-day reversals
   such as ADR-017 to ADR-020.
 
+## ADR-030 — Seeded templates carry their own weight
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (reverses where ADR-014, ADR-021 and ADR-022 put the read triggers; their
+  other decisions stand)
+- **Context:** A fresh install opens every session with 17,075 bytes in the four read-order
+  files, and 105 of 164 lines of the `AGENTS.local.md`, `TODO.md` and `MEMORY.md` templates sit
+  inside `<!-- -->`. "Block-level HTML comments (<!-- maintainer notes -->) in CLAUDE.md files
+  are stripped before the content is injected into Claude's context." — only for injected
+  files; these three are read with the Read tool, so the comments cost context every session.
+  16 lines of `AGENTS.local.md` told every repo about three opt-in docs it may not use, and the
+  `MEMORY.md` header carried 25 lines this repo's own copy never had (investigation row 11).
+- **Options considered:**
+  1. **Trim the `MEMORY.md` header to the form this repo runs on, and move each read trigger into
+     its own opt-in template's header.** pro: nothing to read for docs a repo does not have /
+     con: adopting an opt-in doc means copying a line instead of un-commenting one.
+  2. **Strip comments when installing.** con: removes authoring rules that travel with the file,
+     and puts a rewrite step in a script that must never edit what a repo owns.
+  3. **Leave it.** con: about 2.3 KB of every repo's session start, for text few sessions use.
+- **Decision:** Option 1. `templates/MEMORY.md` drops "THE TEST" (the TRIGGER paragraph already
+  says it) and "CALIBRATION"; the three opt-in blocks leave `templates/AGENTS.local.md`.
+- **Why:** Owner: "Lets do everything" — the recommended option, the AI's pick, accepted as argued.
+- **Consequences:** Measured by a fresh install: `AGENTS.local.md` 70 → 53 lines (−1,001 bytes),
+  `MEMORY.md` 58 → 33 (−1,254); the four files together 17,075 → 14,131 bytes, 363 → 312
+  lines, which also counts the `AGENTS.md` cuts of ADR-027 and ADR-029. The calibration examples
+  stay in git history. Not measured: whether entries get written worse without them.
+
 ## ADR-028 — `AGENTS.md` imports `AGENTS.local.md`
 
 - **Date:** 2026-10-24

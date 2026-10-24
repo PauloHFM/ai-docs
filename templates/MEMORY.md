@@ -28,31 +28,6 @@ CAP — 240 chars PER ENTRY. No cap on the file: an old project has legitimately
 LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
   stale → docs/archive/MEMORY.md; wrong → delete. This, not a file cap, is what
   keeps the file from growing without bound.
-
-THE TEST — not "did I learn something" but "would a competent developer reading this
-  codebase have predicted it?" If yes, it's discoverable: not memory. If no, the code
-  is misleading about itself, and that gap is what's worth recording.
-
-CALIBRATION — the borderline cases, settled:
-
-  WRITE — code contradicts itself:
-    - 2026-08-10 — `orders` has no FK to `customers` on purpose; the legacy import
-      writes orphan rows. Why it matters: adding the constraint breaks the nightly job.
-
-  WRITE + fuller detail in README — environment traps:
-    - 2026-08-10 — Integration tests fail cryptically unless Docker has >=4GB RAM.
-      Why it matters: the error points at the DB, not at memory. Setup: README.
-
-  WRITE + full ADR in DESIGN.md — negative results:
-    - 2026-08-10 — Async rewrite of the report worker was reverted; the driver
-      deadlocks under load. Why it matters: it looks obviously worth doing. See ADR-007.
-
-  WRITE — a repeatedly wrong assumption, even if no single instance was dramatic.
-    The pattern is the surprise.
-
-  DON'T WRITE — grep finds it:        - The project uses PostgreSQL.
-  DON'T WRITE — a work narration:     - Fixed the rounding bug in invoices.
-  DON'T WRITE — true only this week:  - The staging DB is down.
 -->
 
 <!-- Entries below, newest last. -->

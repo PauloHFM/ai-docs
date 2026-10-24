@@ -3,6 +3,9 @@
 <!--
 PILOT (ai-docs ADR-014) — not part of the standard doc set yet, and not seeded by install.sh.
 No cap yet: the first real one is what sets it, so note where it wants to grow.
+Copy into docs/, then add this to the Conventions in AGENTS.local.md:
+  - **Read `docs/JOURNEYS.md` before planning anything a user will see or touch** — every
+    option is judged against the journeys it serves or breaks.
 
 The PATHS a person takes through this, told from their side: how they find it, what they do,
 what they feel, and what makes them come back or pass it on. It is the pitch — what you would
