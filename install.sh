@@ -216,6 +216,11 @@ EOF
   warn "$p is a tool-specific context path (AGENTS.md §3)."
   printf '     If it holds real context, move that into the doc set, keep the original\n'
   printf '     in docs/archive/, then replace it with: %s/templates/pointer.md\n' "$SRC"
+  case "$p" in
+    .github/copilot-instructions.md|.cursor/rules)
+      printf '     (Copilot and Cursor read AGENTS.md themselves, so once the context has\n'
+      printf '     moved this file can simply be deleted instead.)\n' ;;
+  esac
 done
 
 # 4. a CLAUDE.md in or above the target. Claude Code then reads it INSTEAD of AGENTS.md

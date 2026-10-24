@@ -1,6 +1,9 @@
 <!--
 Copy this into any tool-specific context path a tool insists on reading:
-  .github/copilot-instructions.md   .cursorrules   .cursor/rules/*.md   .aider.conf.md
+  .cursorrules   .aider.conf.md   .windsurfrules
+
+Cursor and Copilot read AGENTS.md themselves (a plain .md in .cursor/rules is ignored by Cursor):
+move their context into the doc set and delete the file; no pointer is needed.
 
 A tool-specific path may hold a POINTER or a symlink — never context (AGENTS.md §3).
 If the file already has real content, move it into the doc set first and keep the

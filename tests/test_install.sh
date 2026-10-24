@@ -212,11 +212,19 @@ printf '# hidden context\n' > "$TMP/repo/.github/copilot-instructions.md"
 run_install "$TMP/repo"
 want_out "flags a tool-specific context file" "tool-specific context path"
 want_out "points at the pointer template" "templates/pointer.md"
+want_out "says a Copilot file can simply be deleted, as Copilot reads AGENTS.md" \
+  "Copilot and Cursor read AGENTS.md themselves"
 
 setup; git -C "$TMP/repo" init -q
 printf 'rules\n' > "$TMP/repo/.cursorrules"
 run_install "$TMP/repo"
 want_out "flags .cursorrules too" "\.cursorrules is a tool-specific"
+# the Cursor docs do not mention .cursorrules at all, so nothing is claimed about it
+if printf '%s' "$out" | grep -q "read AGENTS.md themselves"; then
+  bad ".cursorrules was told its tool reads AGENTS.md, which no source establishes"
+else
+  ok "no claim that .cursorrules can be deleted"
+fi
 
 # a path that already holds a pointer is the FIXED state — warning about it every run
 # is what trains people to stop reading the checks
