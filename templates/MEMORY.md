@@ -2,7 +2,7 @@
 
 <!--
 WRITTEN BY AI ONLY. Humans: if you have a lesson, tell the AI — don't hand-edit.
-Full rules: AGENTS.md §4. The short version:
+The full rules are here; AGENTS.md §4 only points to this header. In short:
 
 TRIGGER — write only on SURPRISE. Something contradicted a reasonable assumption.
   "I learned how X works" is reading, not surprise. If a competent developer would

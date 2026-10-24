@@ -23,10 +23,8 @@ Every item names a concrete outcome, not an area of concern.
 ## Next
 
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —
-      promote to the core set with a cap taken from that file, or drop it. Promotion also
-      needs the `AGENTS.md` headroom item below.
-- [ ] Get headroom in `AGENTS.md` — 199/200 after ADR-012, so the next genuine rule has
-      nowhere to land. Next cut: §2's guidance list, into `AGENTS.local.md`.
+      promote to the core set with a cap taken from that file, or drop it. Promotion costs
+      about three `AGENTS.md` lines; there is room (187/200).
 - [ ] Write the adoption guide for a repo that already has docs — `docs/ADOPTION.md`, linked
       from README. The install is 30 seconds; the merge was the whole job, and the standard
       currently covers it in one line ("merge by hand"). Recipe from the first adoption: README splits

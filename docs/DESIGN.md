@@ -655,3 +655,31 @@
   CI does not check messages, so `--no-verify` still gets through. "Generated with" inside an
   ordinary sentence is rejected; rephrase. The user-settings snippet is still worth recording
   (investigation row 6, not done).
+
+## ADR-027 — `AGENTS.md` sheds restatements, not rules
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (restores ADR-009's "mechanics live only in the file's own header")
+- **Context:** `AGENTS.md` sat at 199/200, and `TODO.md` planned to move §2's guidance list
+  into `AGENTS.local.md`. Read against "For each line, ask: "Would removing this cause Claude
+  to make mistakes?" If not, cut it." (Claude Code best practices), several lines said what
+  another line already says: docs in the same commit (twice), the human's OK (§2 and §5),
+  what to report (three places), no tool-local memory (header and §3), and the `MEMORY.md`
+  write rules, which ADR-009 had moved to that file's header while the header and §4 each
+  pointed at the other as the full version (investigation row 5).
+- **Options considered:**
+  1. **Cut the restatements** — six edits, no rule dropped. pro: rule count unchanged, room
+     appears / con: a few lines read more tersely.
+  2. **TODO's plan: move §2's test bullets into `AGENTS.local.md`.** con: MEMORY 2026-09-12 says
+     guidance bullets are not followed, so moving them fixes nothing; the template's Commands
+     table already carries a row for each.
+  3. **Leave it at 199.** con: the next real rule has nowhere to land.
+- **Decision:** Option 1, plus unbolding 13 spans that are labels or step titles (46 → 28 bold
+  spans; "If you emphasize many lines, none of them stands out."). `templates/MEMORY.md` and
+  `docs/MEMORY.md` now say their header holds the full rules.
+- **Why:** Owner: "commit and do all the recommendations you did there" — the recommended
+  option, the AI's pick, accepted as argued.
+- **Consequences:** 199 → 187 lines, 10,727 → 9,853 bytes; 9-word runs shared with the other
+  core, MEMORY and README files 38 → 16. Stamp `v7`; adopted repos need a re-sync. The
+  headroom item in `TODO.md` is done and deleted. Behaviour is not measured: this removes
+  repetition, and no agent was run before and after.
