@@ -8,6 +8,10 @@ SCRIPT="$ROOT/install.sh"
 TMP="$ROOT/tests/.tmp-install"
 pass=0; fail=0
 
+# Anything the installer walks upward from a fixture stops here, so a CLAUDE.md or a git
+# repo on the machine running the tests cannot change a result.
+export GIT_CEILING_DIRECTORIES="$ROOT/tests"
+
 setup() { rm -rf "$TMP"; mkdir -p "$TMP/repo"; }
 
 # run <args...> — captures output in $out and exit code in $got
@@ -225,6 +229,44 @@ fi
 printf 'real rule\n' > "$TMP/repo/.cursor/rules/style.md"
 run_install "$TMP/repo"
 want_out "flags a tool directory with a real context file in it" "\.cursor/rules is a tool-specific"
+
+# --- a CLAUDE.md in or above the target makes Claude Code skip AGENTS.md ----------
+# Claude Code reads AGENTS.md only when no CLAUDE.md or CLAUDE.local.md is in or above the
+# working directory (its memory docs), so the install succeeds with the standard switched off.
+flagged() { printf '%s' "$out" | grep -q "skip AGENTS.md"; }
+
+setup; git -C "$TMP/repo" init -q; printf 'old rules\n' > "$TMP/repo/CLAUDE.md"
+run_install "$TMP/repo"
+want_out "flags a CLAUDE.md that makes Claude Code skip AGENTS.md" "skip AGENTS.md"
+want_out "names the one-line fix" "holds only the line: @AGENTS.md"
+if [ "$(cat "$TMP/repo/CLAUDE.md")" = "old rules" ]; then
+  ok "never edits the repo's own CLAUDE.md"
+else
+  bad "install modified CLAUDE.md"
+fi
+
+setup; git -C "$TMP/repo" init -q; printf 'mine\n' > "$TMP/repo/CLAUDE.local.md"
+run_install "$TMP/repo"
+want_out "flags a CLAUDE.local.md too" "CLAUDE.local.md makes Claude Code skip"
+
+setup; git -C "$TMP/repo" init -q; printf '@AGENTS.md\n' > "$TMP/repo/CLAUDE.md"
+run_install "$TMP/repo"
+if flagged; then bad "warned about a CLAUDE.md that imports AGENTS.md"
+else ok "no warning when CLAUDE.md imports AGENTS.md"; fi
+
+setup; git -C "$TMP/repo" init -q; ln -s AGENTS.md "$TMP/repo/CLAUDE.md"
+run_install "$TMP/repo"
+if flagged; then bad "warned about a CLAUDE.md that links to AGENTS.md"
+else ok "no warning when CLAUDE.md links to AGENTS.md"; fi
+
+setup; git -C "$TMP/repo" init -q; printf 'parent rules\n' > "$TMP/CLAUDE.md"   # above the target
+run_install "$TMP/repo"
+want_out "flags a CLAUDE.md in a parent directory" "tests/.tmp-install/CLAUDE.md makes Claude Code skip"
+
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/.claude"; printf 'global\n' > "$TMP/.claude/CLAUDE.md"
+HOME="$TMP" run_install "$TMP/repo"
+if flagged; then bad "counted the user-level .claude/CLAUDE.md, which Claude Code does not treat as shadowing"
+else ok "the user-level .claude/CLAUDE.md does not count"; fi
 
 # --- guard rails -----------------------------------------------------------
 run_install "$ROOT"

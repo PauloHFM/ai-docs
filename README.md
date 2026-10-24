@@ -72,8 +72,9 @@ An existing `README.md` is left alone and flagged for a manual merge.
 It also ends with **Checks** — the cases where the install succeeds but the standard is not
 actually in force, each found by a real adoption: no git repo (or a git root belonging to a
 parent directory, so commits land elsewhere), an existing `.pre-commit-config.yaml` with no
-caps hook, and tool-specific context paths like `.github/copilot-instructions.md` that
-ADR-000 says may hold a pointer but never context. Warnings only — it never edits them.
+caps hook, tool-specific context paths like `.github/copilot-instructions.md` that ADR-000
+says may hold a pointer but never context, and a `CLAUDE.md` in or above the repo, which makes
+Claude Code read it instead of `AGENTS.md` (ADR-024). Warnings only — it never edits them.
 
 **Only create the files the repo will actually use.** All 8 is the default direction, not a
 mandate; skipping one is fine if it's recorded under *Deviations* in `AGENTS.local.md`.

@@ -200,6 +200,35 @@ EOF
   printf '     in docs/archive/, then replace it with: %s/templates/pointer.md\n' "$SRC"
 done
 
+# 4. a CLAUDE.md in or above the target. Claude Code then reads it INSTEAD of AGENTS.md
+#    (its docs: "When Claude Code reads AGENTS.md"), so the whole standard is silently off.
+#    The fixed state is a CLAUDE.md in the target that imports AGENTS.md or links to it.
+#    ~/.claude/CLAUDE.md does not count. The walk stops at GIT_CEILING_DIRECTORIES, so the
+#    tests do not depend on what sits above them on the machine that runs them.
+imports_agents() {
+  [ "$(readlink "$1" 2>/dev/null)" = AGENTS.md ] || grep -q '@AGENTS\.md' "$1" 2>/dev/null
+}
+shadow=""
+d="$TARGET"
+while :; do
+  case ":${GIT_CEILING_DIRECTORIES:-}:" in *":$d:"*) break ;; esac
+  for f in CLAUDE.md CLAUDE.local.md .claude/CLAUDE.md; do
+    [ -e "$d/$f" ] && [ "$d/$f" != "${HOME:-}/.claude/CLAUDE.md" ] && shadow="${shadow:-$d/$f}"
+  done
+  [ "$d" = / ] && break
+  d="$(dirname "$d")"
+done
+if [ -n "$shadow" ]; then
+  fixed=0
+  for f in CLAUDE.md .claude/CLAUDE.md; do
+    [ -e "$TARGET/$f" ] && imports_agents "$TARGET/$f" && fixed=1
+  done
+  if [ "$fixed" -eq 0 ]; then
+    warn "$shadow makes Claude Code skip AGENTS.md — the standard is not loaded."
+    printf '     Fix: a CLAUDE.md next to AGENTS.md that holds only the line: @AGENTS.md\n'
+  fi
+fi
+
 [ "$advisories" -eq 0 ] && printf '  =  nothing to flag\n'
 
 if [ "$DRY" -eq 0 ]; then

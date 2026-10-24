@@ -42,3 +42,6 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
 - 2026-09-12 — A rule in `AGENTS.md` §2's *guidance* list does not get followed; only gates
   and named triggers do. Why it matters: new behaviour needs a trigger, not a sentence. See
   ADR-011.
+- 2026-10-24 — Claude Code reads `AGENTS.md` only if no `CLAUDE.md` or `CLAUDE.local.md` is in
+  or above the working dir. Why it matters: one such file switches the standard off silently;
+  `install.sh` now warns. ADR-024.

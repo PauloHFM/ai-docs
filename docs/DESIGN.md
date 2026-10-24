@@ -573,3 +573,28 @@
   paragraph (4 → 3 lines), so it stays at 199/200. Commits already made keep their wording —
   rewriting them would need a rebase, which §5 forbids. Not a check yet: it would need the list
   of other repos' names (`FUTURE.md`, repo registry).
+
+## ADR-024 — The installer warns when a `CLAUDE.md` makes Claude Code skip `AGENTS.md`
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (completes ADR-013's premise; keeps ADR-012)
+- **Context:** ADR-013 assumed "the tool loads `AGENTS.md` first". Claude Code's memory page
+  says it reads `AGENTS.md` only when no `CLAUDE.md` or `CLAUDE.local.md` is in or above the
+  working directory (v2.1.277+). A scratch repo holding both made `install.sh` print "nothing
+  to flag" (`docs/investigations/2026-10-24-references-review.md`, row 1).
+- **Options considered:**
+  1. **An installer advisory** for such a file in the target or any parent, with the one-line
+     fix. pro: ADR-012 stands, small, tested / con: warns at install time only.
+  2. **Seed a `CLAUDE.md` holding `@AGENTS.md` in every repo.** pro: also covers Claude Code
+     before v2.1.277 / con: undoes ADR-012, a file the owner called unneeded.
+  3. **A `MEMORY.md` entry only.** con: nothing fires; that is the 2026-09-12 lesson again.
+- **Decision:** Option 1. `install.sh` Checks flags a `CLAUDE.md`, `CLAUDE.local.md` or
+  `.claude/CLAUDE.md` in the target or a parent (not `~/.claude/CLAUDE.md`) unless the target's
+  own `CLAUDE.md` imports `AGENTS.md` or links to it. It never edits the file.
+- **Why:** Owner: "commit and do all the recommendations you did there" — take the recommended
+  option for each of the five top findings. The options were left open, so this is the AI's
+  pick, accepted as argued.
+- **Consequences:** Eight tests; against the old installer the four positive ones fail. The walk
+  stops at `GIT_CEILING_DIRECTORIES`, which the suite now sets so no `CLAUDE.md` on the host
+  changes a result. Not detected: Claude Code older than v2.1.277, or its `AGENTS.md` plugin
+  disabled — the repo cannot see either. Option 2 remains the answer if a repo needs those.
