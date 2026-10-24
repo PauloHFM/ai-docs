@@ -49,6 +49,15 @@ check "README.md over 200 lines fails" 1 "cap 200"
 setup; printf 'x\n%.0s' $(seq 1 160) > docs/DELEGATION.md
 check "docs/DELEGATION.md over 150 lines fails" 1 "cap 150"
 
+setup; printf 'x\n%.0s' $(seq 1 210) > AGENTS.md
+check "AGENTS.md over 200 lines fails" 1 "cap 200"
+
+setup; printf 'x\n%.0s' $(seq 1 160) > docs/SESSION-END.md
+check "docs/SESSION-END.md over 150 lines fails" 1 "cap 150"
+
+setup; printf 'x\n%.0s' $(seq 1 310) > docs/ARCHITECTURE.md
+check "docs/ARCHITECTURE.md over 300 lines fails" 1 "cap 300"
+
 setup; for i in $(seq 1 33); do echo "- [ ] item $i"; done > docs/TODO.md
 check "TODO.md over 30 open items fails" 1 "cap 30"
 
@@ -111,5 +120,21 @@ setup; printf -- '- [ ] a\n- [x] done\n- [x] done\n' > docs/TODO.md
 check "TODO.md counts open items only, not completed ones" 0 "1/30 open items"
 
 cd "$ROOT" && rm -rf "$TMP"
+
+# The line caps AGENTS.md §4 lists and the ones the script enforces must be the same set. A cap
+# in the script but not the table is a rule nobody reading AGENTS.md can know about (this repo
+# only: the table lives in core/AGENTS.md).
+# shellcheck disable=SC2016  # the backticks are markdown in the table, not command substitution
+table="$(grep -E '^\| `[A-Za-z.-]+` \| [0-9]+ lines \|' "$ROOT/core/AGENTS.md" \
+  | sed -E 's/^\| `([^`]+)` \| ([0-9]+) lines.*/\1:\2/' | sort)"
+caps="$(grep -oE '"[A-Za-z./-]+:[0-9]+"' "$ROOT/scripts/check-doc-caps.sh" | tr -d '"' \
+  | sed 's#.*/##' | sort)"
+if [ -n "$table" ] && [ "$table" = "$caps" ]; then
+  printf '\033[32m  ok\033[0m %s\n' "AGENTS.md §4 lists exactly the line caps the script enforces"; pass=$((pass+1))
+else
+  printf '\033[31mFAIL\033[0m %s\n' "AGENTS.md §4 table and the script's line caps differ"
+  diff <(printf '%s\n' "$table") <(printf '%s\n' "$caps") | sed 's/^/       /'; fail=$((fail+1))
+fi
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
