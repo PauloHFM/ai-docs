@@ -59,6 +59,21 @@ Claude Code does not load `AGENTS.local.md` on its own, so `AGENTS.md` imports i
 Nothing else: pre-commit installs each hook's own toolchain, so shellcheck, yamllint and
 gitleaks need no separate install. Hooks here avoid `language: docker_image` for that reason.
 
+## Two settings that live on your machine (Claude Code)
+
+Machine config, not repo files (ADR-015), so `install.sh` cannot set them. Merge into
+`~/.claude/settings.json`:
+
+```json
+{ "autoMemoryEnabled": false, "attribution": false }
+```
+
+- `autoMemoryEnabled: false` stops Claude Code writing project notes under `~/.claude/projects/`,
+  outside the repo, which `AGENTS.md` §3 forbids. The default is on.
+- `attribution: false` removes the attribution lines from commits and PRs (v2.1.281+; older
+  versions reject `false` and skip the whole file — use `{"commit": "", "pr": "", "sessionUrl": false}`).
+  The commit-msg hook (ADR-026) is the check that does not depend on either.
+
 ## Adopting this in a repo
 
 ```bash
