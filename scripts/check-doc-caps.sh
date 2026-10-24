@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ai-docs: v2 — vendored file, do not edit here. Bump on every change to this file.
+# ai-docs: v3 — vendored file, do not edit here. Bump on every change to this file.
 # Enforces the documentation caps from AGENTS.md §4.
 # Missing files are skipped — repos may legitimately deviate (record it in AGENTS.local.md).
 #
@@ -64,7 +64,7 @@ if [ -f docs/REFERENCES.md ]; then
 fi
 
 # --- investigations: one dated file per question, each with a Status --------
-# Opt-in (ADR-022): checked only when docs/investigations/ exists.
+# Opt-in: checked only when docs/investigations/ exists.
 if [ -d docs/investigations ]; then
   n=0; inv_bad=0
   for f in docs/investigations/*.md; do

@@ -14,11 +14,6 @@ rules have survived contact with a few real repos.
   thing bounding growth, and it is honor-system. This is its missing enforcement — a report,
   not a failure, since an old entry may still be true.
 
-- **Make the CI workflow reusable** (`workflow_call`) — currently the workflow is copied per
-  repo like everything else. *Why:* the workflow is 6 trivial lines wrapping the vendored
-  script, so drift risk is low; but a hosted `ai-docs` would let CI changes propagate without
-  re-copying. Blocked on this repo being hosted rather than local-only.
-
 - **Doc-freshness hook** — fail when source changed under a watched path but its doc didn't.
   *Why:* the cap check catches bloat; nothing yet catches silent drift. Promoted by ADR-011:
   it is that decision's option 2, and the answer to the wrap-up pass being human-triggered.

@@ -1,6 +1,6 @@
 # AGENTS.local.md — repo-specific rules
 
-**Doc set:** 6 of 8 — see *Deviations*
+**Doc set:** 7 of 8 — see *Deviations*
 
 ## What this is
 

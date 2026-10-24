@@ -14,30 +14,26 @@ Every item names a concrete outcome, not an area of concern.
       CI has not seen the recent commits; the new stamp step (ADR-025, PR-only) has never run.
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was adopted before
       them, so confirm all three fire on a repo whose problems are already known.
-
-- [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
-      spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
-- [ ] Re-sync the three adopted repos: `AGENTS.md` v8, `SESSION-END.md` v6, cap
-      script v2, `check-commit-msg.sh` v1. The re-run seeds `docs/REFERENCES.md` (fill its *This
-      repo* part, ADR-020); where it warns of a missing commit-msg hook, add it (ADR-026) and
-      run `pre-commit install` again; where it warns of a `CLAUDE.md`, fix it (ADR-024).
+- [ ] Re-sync the three adopted repos: `AGENTS.md` v9, `SESSION-END.md` v7,
+      `DELEGATION.md` v5, cap script v3, `check-commit-msg.sh` v1. The re-run seeds
+      `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of a missing
+      commit-msg hook, add it (ADR-026) and run `pre-commit install` again; where it warns of a
+      `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing `CLAUDE.md` first.
 
 ## Next
 
-- [ ] Decide rows 6-14 of `docs/investigations/2026-10-24-references-review.md` (README machine
-      settings, REFERENCES one-liners, cache-TTL in the cost bullet, superseded-ADR rule, three
-      untested caps, template comment weight, stale counts, `pointer.md`, a research brief in
-      `DELEGATION.md`). Each is XS-S; rows 1-5 are done (ADR-024 to 028).
+- [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
+      spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —
       promote to the core set with a cap taken from that file, or drop it. Promotion costs
-      about three `AGENTS.md` lines; there is room (187/200).
+      about three `AGENTS.md` lines; there is room (190/200).
 - [ ] Write the adoption guide for a repo that already has docs — `docs/ADOPTION.md`, linked
       from README. The install is 30 seconds; the merge was the whole job, and the standard
       currently covers it in one line ("merge by hand"). Recipe from the first adoption: README splits
       into README + DESIGN + ARCHITECTURE, a plan file splits into TODO + FUTURE, hidden tool
       files become pointers, work artifacts go to `docs/archive/` — moved, never deleted,
       since a repo with no commits has no undo.
-- [ ] Add the markdown link check to CI (currently in `FUTURE.md`). Evidence twice now: a dead
+- [ ] Add the markdown link check to CI. Evidence twice now: a dead
       link in this repo's README, then every doc link in an adopted repo's README broken because the
       files had moved to `docs/`. Both were found by reading, which does not scale.
 - [ ] Run `install.sh --check` against every adopted repo once there is more than one, and

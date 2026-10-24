@@ -3,7 +3,7 @@
 <!-- EXAMPLE: filled-in Python project. Copy, then replace with reality.
      Companion to the vendored AGENTS.md; this file wins on conflict. Cap: 150 lines. -->
 
-**Doc set:** all 7
+**Doc set:** all 8
 
 ## What this is
 
