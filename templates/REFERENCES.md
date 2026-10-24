@@ -31,13 +31,16 @@ adopts it.
 
 ## Shared — the sources every ai-docs repo uses
 
-- [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/) — commit format (`AGENTS.md` §5).
+- [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/) — commit format
+  (`AGENTS.md` §5). *Caution:* the spec requires only `feat` and `fix`; the other types are convention.
 - [agents.md](https://agents.md/) — the open convention `AGENTS.md` follows.
 - [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
-  — the ADR shape `DESIGN.md` uses.
+  — Nygard's ADR: title, context, decision, status, consequences; a reversed decision is kept and
+  marked superseded. Options considered come from MADR, not from this post.
 - [pre-commit](https://pre-commit.com/) — how the gates run: hook config, what `--all-files` sees.
 - [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing) — list prices for the
-  session cost report (`SESSION-END.md`). *Caution:* prices change; quote them with the date read.
+  session cost report (`SESSION-END.md`). *Caution:* prices change and the page has no updated-on
+  marker, so quote them with the date read; cache writes differ by TTL, cache reads by model.
 
 ## This repo
 
