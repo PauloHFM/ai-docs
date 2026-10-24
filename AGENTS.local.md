@@ -58,6 +58,8 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
   no `mapfile`, no `grep -P`.
 - Every rule added to `core/AGENTS.md` needs a home in the escalation ladder: if it can't be
   stated in a line or two, it belongs in a template header instead.
+- **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
+  `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
 
 ## Boundaries — ask before touching
 
