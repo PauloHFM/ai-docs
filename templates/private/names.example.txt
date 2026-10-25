@@ -1,0 +1,5 @@
+# Names kept out of everything committed in this repo (case-insensitive, plain text).
+# Copy to docs/private/names.txt, which is gitignored. One per line; add short forms too.
+# my-other-repo
+# a-client-name
+# a-person's-name

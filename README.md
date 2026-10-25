@@ -76,6 +76,20 @@ Machine config, not repo files (ADR-015), so `install.sh` cannot set them. Merge
   versions reject `false` and skip the whole file — use `{"commit": "", "pr": "", "sessionUrl": false}`).
   The commit-msg hook (ADR-026) is the check that does not depend on either.
 
+## Keeping your own names out of the repo (opt-in)
+
+A standard that is meant to be shown should not name your other repos, clients or machine. Decisions
+and their reasoning stay committed as the worked example; the private detail goes in a gitignored
+`docs/private/` (ADR-031). To use the pattern in a repo:
+
+1. Put `docs/private/` in `.gitignore` (`install.sh` warns if the folder exists and is not ignored).
+2. Copy `templates/private/*` into `docs/private/` and list your names in `names.txt`.
+3. `pre-commit install` — the seeded config already runs `scripts/check-private-names.sh` on staged
+   files and on the commit message. It passes whenever `names.txt` is absent.
+
+The list lives only on your machine, so a fresh clone or CI cannot run the check, and `--no-verify`
+skips it. List short forms as well as full names: the match is plain text.
+
 ## Adopting this in a repo
 
 ```bash

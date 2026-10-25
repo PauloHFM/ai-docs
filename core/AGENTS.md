@@ -1,4 +1,4 @@
-<!-- ai-docs: v9 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v10 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -89,6 +89,9 @@ placeholder** — a file with nothing in it teaches everyone to stop opening fil
 
 - **Tool-specific paths hold only a symlink or a pointer** to this set. No tool-local memory,
   no notes living only in a chat history: context nobody else can open does not exist.
+- **Private to one person, not to the project** — other repos' names, local paths, machine
+  facts — goes in the gitignored `docs/private/`. Tracked files stay general; names listed in
+  `docs/private/names.txt` are kept out of commits by `scripts/check-private-names.sh`.
 - **Read order at session start:** `AGENTS.local.md` → `TODO.md` → `MEMORY.md`; the rest on
   demand — `ARCHITECTURE.md` before touching a boundary, `DESIGN.md` before reversing one.
 - **`AGENTS.local.md` missing, or its commands table blank? Say so and ask.** Never infer

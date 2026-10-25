@@ -92,9 +92,9 @@ else
       "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
 fi
 
-# --- opt-in templates are copied by hand, never seeded (ADR-014, ADR-021) ----
+# --- opt-in templates are copied by hand, never seeded (ADR-014, ADR-021, ADR-031) ----
 seeded_optin=""
-for f in docs/JOURNEYS.md docs/CONCEPTS.md docs/investigations; do
+for f in docs/JOURNEYS.md docs/CONCEPTS.md docs/investigations docs/private; do
   [ -e "$TMP/repo/$f" ] && seeded_optin="$seeded_optin $f"
 done
 if [ -z "$seeded_optin" ]; then

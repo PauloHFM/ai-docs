@@ -745,6 +745,37 @@
   lines, which also counts the `AGENTS.md` cuts of ADR-027 and ADR-029. The calibration examples
   stay in git history. Not measured: whether entries get written worse without them.
 
+## ADR-031 — What is private to one person lives in a gitignored `docs/private/`
+
+- **Date:** 2026-10-24
+- **Status:** Accepted (amends ADR-000: context stays visible, except what is private to one person;
+  makes ADR-023 a check)
+- **Context:** Thirteen lines in tracked files named adopted repos, `README.md` carried a local path
+  and `MEMORY.md` a fact about one machine; part of it is already on the remote. Owner: "Any
+  mentions to anything not general for anyone should be on gitignored". ADR-023 had said its rule
+  was "not a check yet": it needed the list of other repos' names.
+- **Options considered:**
+  1. **A gitignored `docs/private/` with a names list, and a check against it.** pro: keeps the
+     detail, stops it coming back / con: the list exists on one machine only.
+  2. **Generic wording only.** pro: nothing hidden / con: the list of adopted repos has no home,
+     and nothing stops the names returning.
+  3. **Rewrite the unpushed history too.** con: destroys provenance; the AI may not rebase (§5).
+  4. **Leave it.** con: the next push publishes more; a public repo would publish all.
+- **Decision:** Option 1, shipped as a pattern. `AGENTS.md` §3 gains one bullet (v10); the vendored
+  `scripts/check-private-names.sh` runs as a staged-files hook and a commit-msg hook; the installer
+  warns only where `docs/private/` exists; `templates/private/` is for others to copy. Here: 14
+  tracked lines made general (a listed short form caught one the full names missed), the machine
+  fact moved out of `MEMORY.md`, and a gitignored `docs/private/` holds the names and the adopted list.
+- **Why:** Owner: "the private part should be ai-docs pattern, for other people to implement it too
+  and its ok somethings to show, but not private things like my repos, but tings like decisions etc
+  its ok to have in the repo as an example of how the repo was built". In plain words: what is
+  private to one person stays out of the repo, and that keeping-out is itself part of the
+  standard; decisions and the reasoning behind them stay committed as the worked example.
+- **Consequences:** The list is local, so a fresh clone, a teammate or CI cannot run the check, and
+  `--no-verify` skips it. Already-written history is untouched: one commit body and the remote's
+  `TODO.md` lines still name repos, and rewriting is the owner's call (`TODO.md`). On real data the
+  check flagged the same 13 lines a manual search had found, before the scrub, and none after.
+
 ## ADR-028 — `AGENTS.md` imports `AGENTS.local.md`
 
 - **Date:** 2026-10-24
