@@ -12,3 +12,6 @@ tests/.tmp*/
 
 # worktrees the coding tool creates inside the repo
 .claude/worktrees/
+
+# things private to the owner: other repos' names, local paths, machine facts (ADR-031)
+docs/private/

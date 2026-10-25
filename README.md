@@ -78,9 +78,9 @@ Machine config, not repo files (ADR-015), so `install.sh` cannot set them. Merge
 ## Adopting this in a repo
 
 ```bash
-~/Documents/repos/ai-docs/install.sh /path/to/repo
-~/Documents/repos/ai-docs/install.sh /path/to/repo --dry-run   # preview first
-~/Documents/repos/ai-docs/install.sh /path/to/repo --check     # drift only, writes nothing
+/path/to/ai-docs/install.sh /path/to/repo
+/path/to/ai-docs/install.sh /path/to/repo --dry-run   # preview first
+/path/to/ai-docs/install.sh /path/to/repo --check     # drift only, writes nothing
 ```
 
 Then fill in `AGENTS.local.md` — the commands table first, it's what gets used every session.

@@ -10,18 +10,21 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
+- [ ] Before the first push: the unpushed commits name two adopted repos in `DESIGN.md` ADR text
+      and in one commit body (the remote holds one more, in `TODO.md`). Decide whether to rewrite
+      that unpushed history first (the owner runs it; `AGENTS.md` §5 bars the AI) or accept it.
 - [ ] Confirm the `doc caps` workflow runs green on a PR — `origin/main` is behind `main`, so
       CI has not seen the recent commits; the new stamp step (ADR-025, PR-only) has never run.
-- [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was adopted before
-      them, so confirm all three fire on a repo whose problems are already known.
-- [ ] Re-sync the three adopted repos: `AGENTS.md` v9, `SESSION-END.md` v7,
-      `DELEGATION.md` v5, cap script v3, `check-commit-msg.sh` v1. The re-run seeds
-      `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of a missing
-      commit-msg hook, add it (ADR-026) and run `pre-commit install` again; where it warns of a
-      `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing `CLAUDE.md` first.
+- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v9,
+      `SESSION-END.md` v7, `DELEGATION.md` v5, cap script v3, `check-commit-msg.sh` v1. The
+      re-run seeds `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of
+      a missing commit-msg hook, add it (ADR-026) and run `pre-commit install` again; where it
+      warns of a `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing `CLAUDE.md` first.
 
 ## Next
 
+- [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
+      adopted before them, so confirm they fire on a repo whose problems are already known.
 - [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —

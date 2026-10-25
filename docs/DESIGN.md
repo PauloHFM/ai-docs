@@ -528,8 +528,8 @@
   lookup order (the list, then primary sources on the web, then ask) and an optional
   per-source *Caution*.
 - **Why:** Owner: "Lets do option 2" — the AI's recommendation, accepted. Two instances
-  justify a template, not yet a rule for every repo. Columns are taken from both: the first repo's
-  "Is not", the second's "Home" and its stance "this file decides nothing … the home is
+  justify a template, not yet a rule for every repo. Columns are taken from both: the first
+  repo's "Is not", the second's "Home" and its stance "this file decides nothing … the home is
   right".
 - **Consequences:** No cap yet: the two instances are 190 and 128 lines; promotion decides one.
   A new test asserts install seeds neither opt-in template — the rule was prose until now.

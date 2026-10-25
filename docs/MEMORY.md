@@ -31,8 +31,6 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
   physical line. Why it matters: the first version passed a 322-char entry.
 - 2026-08-11 — Root `AGENTS.md` here is a symlink into `core/`; other repos get copies.
   Why it matters: editing it edits the product, and repos see nothing until re-vendored.
-- 2026-08-11 — `$HOME` is itself a git repo on this machine, so new folders look already
-  initialised. Why it matters: check `git rev-parse --show-toplevel` before a first commit.
 - 2026-08-16 — Root `.yamllint` is a symlink into `templates/`, so editing the template also
   changes this repo's own gate. Why it matters: a template-only change can fail your commit.
   Layout: `AGENTS.local.md`.
