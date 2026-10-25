@@ -19,7 +19,7 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 | All gates | `pre-commit run --all-files` |
 | Cap check | `scripts/check-doc-caps.sh` |
 | Stamp check | `scripts/check-stamps.sh [base-ref]` (staged vendored files against HEAD) |
-| Tests | `tests/test_doc_caps.sh && tests/test_install.sh && tests/test_check_stamps.sh && tests/test_commit_msg.sh` |
+| Tests | `tests/test_doc_caps.sh && tests/test_install.sh && tests/test_check_stamps.sh && tests/test_commit_msg.sh && tests/test_hygiene.sh` |
 | Sync check | `./install.sh <repo> --check` (drift only, writes nothing) |
 | Lint shell | `shellcheck scripts/*.sh tests/*.sh install.sh` |
 | Lint YAML | `yamllint .` |

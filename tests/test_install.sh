@@ -3,6 +3,11 @@
 # Run: tests/test_install.sh
 set -uo pipefail
 
+# git exports GIT_DIR, GIT_INDEX_FILE and friends to hooks. A fixture repo must not inherit them:
+# one hook run flipped this repo's core.bare and emptied its real index. tests/test_hygiene.sh guards it.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$ROOT/install.sh"
 TMP="$ROOT/tests/.tmp-install"
@@ -25,7 +30,7 @@ want_exit() {  # want_exit <name> <expected>
   if [ "$got" -eq "$2" ]; then ok "$1"; else bad "$1 — exit $got, wanted $2"; fi
 }
 want_out() {   # want_out <name> <substring>
-  if printf '%s' "$out" | grep -q -- "$2"; then ok "$1"; else bad "$1 — output missing: $2"; fi
+  if grep -q -- "$2" <<<"$out"; then ok "$1"; else bad "$1 — output missing: $2"; fi
 }
 
 # --- dry run writes nothing ------------------------------------------------
@@ -200,7 +205,7 @@ want_out "prints the commit-msg hook snippet to paste" "entry: scripts/check-com
 
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if printf '%s' "$out" | grep -q "no doc-caps hook\|no commit-msg hook"; then
+if grep -q "no doc-caps hook\|no commit-msg hook" <<<"$out"; then
   bad "warned about a seeded config that already has both hooks"
 else
   ok "no warning when the seeded config already has both hooks"
@@ -220,7 +225,7 @@ printf 'rules\n' > "$TMP/repo/.cursorrules"
 run_install "$TMP/repo"
 want_out "flags .cursorrules too" "\.cursorrules is a tool-specific"
 # the Cursor docs do not mention .cursorrules at all, so nothing is claimed about it
-if printf '%s' "$out" | grep -q "read AGENTS.md themselves"; then
+if grep -q "read AGENTS.md themselves" <<<"$out"; then
   bad ".cursorrules was told its tool reads AGENTS.md, which no source establishes"
 else
   ok "no claim that .cursorrules can be deleted"
@@ -232,7 +237,7 @@ setup; git -C "$TMP/repo" init -q
 mkdir -p "$TMP/repo/.github"
 cp "$ROOT/templates/pointer.md" "$TMP/repo/.github/copilot-instructions.md"
 run_install "$TMP/repo"
-if printf '%s' "$out" | grep -q "tool-specific context path"; then
+if grep -q "tool-specific context path" <<<"$out"; then
   bad "warned about a path that already holds the pointer template"
 else
   ok "no warning when the tool path already holds a pointer"
@@ -249,7 +254,7 @@ setup; git -C "$TMP/repo" init -q      # a tool DIRECTORY holding only the point
 mkdir -p "$TMP/repo/.cursor/rules"
 cp "$ROOT/templates/pointer.md" "$TMP/repo/.cursor/rules/ai.md"
 run_install "$TMP/repo"
-if printf '%s' "$out" | grep -q "tool-specific context path"; then
+if grep -q "tool-specific context path" <<<"$out"; then
   bad "warned about a tool directory that holds only a pointer"
 else
   ok "no warning for a tool directory that holds only a pointer"
@@ -261,7 +266,7 @@ want_out "flags a tool directory with a real context file in it" "\.cursor/rules
 # --- a CLAUDE.md in or above the target makes Claude Code skip AGENTS.md ----------
 # Claude Code reads AGENTS.md only when no CLAUDE.md or CLAUDE.local.md is in or above the
 # working directory (its memory docs), so the install succeeds with the standard switched off.
-flagged() { printf '%s' "$out" | grep -q "skip AGENTS.md"; }
+flagged() { grep -q "skip AGENTS.md" <<<"$out"; }
 
 setup; git -C "$TMP/repo" init -q; printf 'old rules\n' > "$TMP/repo/CLAUDE.md"
 run_install "$TMP/repo"

@@ -18,7 +18,7 @@ check() {
     printf '\033[31mFAIL\033[0m %s — exit %d, wanted %d\n' "$name" "$got" "$want"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi
-  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q -- "$needle"; then
+  if [ -n "$needle" ] && ! grep -q -- "$needle" <<<"$out"; then
     printf '\033[31mFAIL\033[0m %s — output missing %s\n' "$name" "$needle"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi
@@ -47,7 +47,7 @@ check "both problems are both reported" 1 'oops\n\nCo-Authored-By: a <a@b.c>\n' 
 
 # the script is called by git with the message file as its only argument
 out="$(bash "$SCRIPT" 2>&1)"; got=$?
-if [ "$got" -ne 0 ] && printf '%s' "$out" | grep -q "usage"; then
+if [ "$got" -ne 0 ] && grep -q "usage" <<<"$out"; then
   printf '\033[32m  ok\033[0m %s\n' "no argument prints usage and fails"; pass=$((pass+1))
 else
   printf '\033[31mFAIL\033[0m no argument prints usage and fails\n'; fail=$((fail+1))

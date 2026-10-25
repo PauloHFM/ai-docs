@@ -45,3 +45,9 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
 - 2026-10-24 — Claude Code reads `AGENTS.md` only if no `CLAUDE.md` or `CLAUDE.local.md` is in
   or above the working dir. Why it matters: one such file switches the standard off silently;
   `install.sh` now warns. ADR-024.
+- 2026-10-24 — Git exports GIT_DIR and GIT_INDEX_FILE to hooks, so a suite that runs git in a
+  fixture must unset them. Why it matters: one hook run flipped core.bare and emptied the real
+  index; `tests/test_hygiene.sh` guards it.
+- 2026-10-24 — Under pipefail, `printf … | grep -q` fails when grep exits before printf finishes
+  (179 of 3000 runs under load). Why it matters: flaky suites and missed matches; use
+  `grep -q … <<<"$x"`. Same guard.

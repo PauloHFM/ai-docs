@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ai-docs: v3 — vendored file, do not edit here. Bump on every change to this file.
+# ai-docs: v4 — vendored file, do not edit here. Bump on every change to this file.
 # Enforces the documentation caps from AGENTS.md §4.
 # Missing files are skipped — repos may legitimately deviate (record it in AGENTS.local.md).
 #
@@ -71,7 +71,7 @@ if [ -d docs/investigations ]; then
     [ -e "$f" ] || continue
     b="${f##*/}"
     case "$b" in README.md|TEMPLATE.md) continue ;; esac
-    if ! printf '%s\n' "$b" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_-]+\.md$'; then
+    if ! grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_-]+\.md$' <<<"$b"; then
       bad "$f — name must be YYYY-MM-DD-<topic>.md"; inv_bad=1
     elif ! grep -Eq '^\*\*Status:\*\* (open|concluded [0-9]{4}-[0-9]{2}-[0-9]{2}|superseded by [0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_-]+\.md)' "$f"; then
       bad "$f — no valid Status line"; inv_bad=1

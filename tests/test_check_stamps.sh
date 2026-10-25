@@ -3,6 +3,11 @@
 # Run: tests/test_check_stamps.sh
 set -uo pipefail
 
+# git exports GIT_DIR, GIT_INDEX_FILE and friends to hooks. A fixture repo must not inherit them:
+# one hook run flipped this repo's core.bare and emptied its real index. tests/test_hygiene.sh guards it.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$ROOT/scripts/check-stamps.sh"
 TMP="$ROOT/tests/.tmp-stamps"
@@ -26,7 +31,7 @@ check() {
     printf '\033[31mFAIL\033[0m %s — exit %d, wanted %d\n' "$name" "$got" "$want"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi
-  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q -- "$needle"; then
+  if [ -n "$needle" ] && ! grep -q -- "$needle" <<<"$out"; then
     printf '\033[31mFAIL\033[0m %s — output missing %s\n' "$name" "$needle"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi

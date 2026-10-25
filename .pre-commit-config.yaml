@@ -53,6 +53,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: hygiene-tests
+        name: suites survive a hook's environment and pipefail
+        entry: tests/test_hygiene.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
   # shellcheck-py, not koalaman/shellcheck-precommit: the latter is a docker_image
   # hook and needs a running Docker daemon. This one bundles the binary via pip.
   - repo: https://github.com/shellcheck-py/shellcheck-py

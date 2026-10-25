@@ -27,7 +27,7 @@ check() {
     printf '\033[31mFAIL\033[0m %s — exit %d, wanted %d\n' "$name" "$got" "$want"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi
-  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q -- "$needle"; then
+  if [ -n "$needle" ] && ! grep -q -- "$needle" <<<"$out"; then
     printf '\033[31mFAIL\033[0m %s — output missing %s\n' "$name" "$needle"
     printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
   fi
