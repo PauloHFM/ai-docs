@@ -22,7 +22,8 @@ VENDORED='core/AGENTS.md|AGENTS.md
 core/DELEGATION.md|docs/DELEGATION.md
 core/SESSION-END.md|docs/SESSION-END.md
 scripts/check-doc-caps.sh|scripts/check-doc-caps.sh
-scripts/check-commit-msg.sh|scripts/check-commit-msg.sh'
+scripts/check-commit-msg.sh|scripts/check-commit-msg.sh
+scripts/check-private-names.sh|scripts/check-private-names.sh'
 
 # version stamp from line 1 (line 2 after a shebang), empty for files that carry none
 stamp() { sed -n '1,2s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null | head -n 1; }
@@ -117,7 +118,8 @@ while IFS='|' read -r from to; do
 done <<EOF
 $VENDORED
 EOF
-run chmod +x "$TARGET/scripts/check-doc-caps.sh" "$TARGET/scripts/check-commit-msg.sh"
+run chmod +x "$TARGET/scripts/check-doc-caps.sh" "$TARGET/scripts/check-commit-msg.sh" \
+  "$TARGET/scripts/check-private-names.sh"
 
 seed "$SRC/templates/AGENTS.local.md"        "AGENTS.local.md"
 seed "$SRC/templates/ARCHITECTURE.md"        "docs/ARCHITECTURE.md"
@@ -249,6 +251,36 @@ if [ -n "$shadow" ]; then
   if [ "$fixed" -eq 0 ]; then
     warn "$shadow makes Claude Code skip AGENTS.md — the standard is not loaded."
     printf '     Fix: a CLAUDE.md next to AGENTS.md that holds only the line: @AGENTS.md\n'
+  fi
+fi
+
+# 5. the private-notes pattern (docs/private/, ADR-031). Where a repo uses it, two things must hold or
+#    its point is lost: the folder is gitignored, and a hook runs the names check. A repo that does
+#    not use the pattern is not asked about it.
+if [ -d "$TARGET/docs/private" ]; then
+  if [ -n "$top" ] && ! git -C "$TARGET" check-ignore -q docs/private/names.txt 2>/dev/null; then
+    warn "docs/private/ exists but is not gitignored — its contents would be committed."
+    printf '     Add this line to .gitignore: docs/private/\n'
+  fi
+  if [ -f "$TARGET/docs/private/names.txt" ] && [ -f "$pc" ] && ! grep -q 'check-private-names' "$pc"; then
+    warn ".pre-commit-config.yaml has no private-names hook — docs/private/names.txt is not enforced."
+    printf '     Add to its repos: list (the second hook needs the commit-msg hook type installed):\n\n'
+    sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: private-names
+      name: no private names in staged files
+      entry: scripts/check-private-names.sh
+      language: script
+      pass_filenames: false
+      always_run: true
+    - id: private-names-msg
+      name: no private names in the commit message
+      entry: scripts/check-private-names.sh
+      language: script
+      stages: [commit-msg]
+SNIPPET
+    printf '\n'
   fi
 fi
 

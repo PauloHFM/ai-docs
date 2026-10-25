@@ -25,9 +25,10 @@ templates/  SEEDED — copied once if absent, then owned and edited by that repo
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
             check-commit-msg.sh — vendored too; the commit-msg hook for AGENTS.md §5 (ADR-026)
+            check-private-names.sh — vendored too; keeps names listed in docs/private/names.txt
+              out of commits (ADR-031)
             check-stamps.sh — this repo only; fails a vendored file that changed without a new stamp
-tests/      test_doc_caps.sh, test_install.sh, test_check_stamps.sh, test_commit_msg.sh,
-            test_hygiene.sh
+tests/      one suite per script, plus test_install.sh and test_hygiene.sh
 install.sh  one-command adoption; re-run it to sync, --check to see drift
 docs/       THIS repo's own doc set — the instances, not the shippable copies
 ```

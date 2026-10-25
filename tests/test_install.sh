@@ -50,7 +50,8 @@ missing=""
 for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md docs/REFERENCES.md \
          docs/SESSION-END.md scripts/check-doc-caps.sh scripts/check-commit-msg.sh \
-         .pre-commit-config.yaml .yamllint .github/workflows/doc-caps.yml; do
+         scripts/check-private-names.sh .pre-commit-config.yaml .yamllint \
+         .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
@@ -75,6 +76,12 @@ if grep -q 'entry: scripts/check-commit-msg.sh' "$TMP/repo/.pre-commit-config.ya
   ok "seeded pre-commit config runs the commit-msg script and installs its hook type"
 else
   bad "seeded pre-commit config lacks the commit-msg hook"
+fi
+if [ -x "$TMP/repo/scripts/check-private-names.sh" ] \
+   && [ "$(grep -c 'entry: scripts/check-private-names.sh' "$TMP/repo/.pre-commit-config.yaml")" -eq 2 ]; then
+  ok "private-names script is executable and seeded as a staged-files hook and a commit-msg hook"
+else
+  bad "private-names script or its two hooks are missing"
 fi
 
 # the installed set must pass its own cap check — templates included
@@ -300,6 +307,45 @@ setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/.claude"; printf 'global\n' > 
 HOME="$TMP" run_install "$TMP/repo"
 if flagged; then bad "counted the user-level .claude/CLAUDE.md, which Claude Code does not treat as shadowing"
 else ok "the user-level .claude/CLAUDE.md does not count"; fi
+
+# --- the private-notes pattern (docs/private/) is only checked where a repo uses it ------
+setup; git -C "$TMP/repo" init -q
+run_install "$TMP/repo"
+if grep -q "docs/private" <<<"$out"; then
+  bad "mentioned docs/private/ in a repo that does not use it"
+else
+  ok "says nothing about docs/private/ where the pattern is not in use"
+fi
+
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"
+run_install "$TMP/repo"
+want_out "warns when docs/private/ exists but is not gitignored" "docs/private/ exists but is not gitignored"
+want_out "names the line to add" "Add this line to .gitignore: docs/private/"
+
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
+run_install "$TMP/repo"
+if grep -q "not gitignored" <<<"$out"; then
+  bad "warned although docs/private/ is gitignored"
+else
+  ok "no warning when docs/private/ is gitignored"
+fi
+
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
+printf 'somename\n' > "$TMP/repo/docs/private/names.txt"
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: x\n        entry: echo\n' \
+  > "$TMP/repo/.pre-commit-config.yaml"
+run_install "$TMP/repo"
+want_out "warns when a names list exists but the config has no private-names hook" "no private-names hook"
+want_out "prints the private-names hook snippet" "entry: scripts/check-private-names.sh"
+
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
+printf 'somename\n' > "$TMP/repo/docs/private/names.txt"
+run_install "$TMP/repo"
+if grep -q "no private-names hook" <<<"$out"; then
+  bad "warned about a seeded config that already has the private-names hooks"
+else
+  ok "no warning when the seeded config already has the private-names hooks"
+fi
 
 # --- guard rails -----------------------------------------------------------
 run_install "$ROOT"

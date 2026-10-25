@@ -29,6 +29,8 @@ jobs:
         run: bash tests/test_commit_msg.sh
       - name: Hygiene guard (hook environment, pipefail)
         run: bash tests/test_hygiene.sh
+      - name: Private-names script test suite
+        run: bash tests/test_private_names.sh
       # Pull requests only: a push to main has no base to compare with. The local hook covers it.
       - name: Vendored files move their version stamp (ADR-025)
         if: github.event_name == 'pull_request'

@@ -18,9 +18,29 @@ repos:
         language: script
         stages: [commit-msg]
 
+      - id: private-names
+        name: no private names in staged files (ADR-031)
+        entry: scripts/check-private-names.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: private-names-msg
+        name: no private names in the commit message (ADR-031)
+        entry: scripts/check-private-names.sh
+        language: script
+        stages: [commit-msg]
+
       - id: commit-msg-tests
         name: check-commit-msg.sh test suite
         entry: tests/test_commit_msg.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: private-names-tests
+        name: check-private-names.sh test suite
+        entry: tests/test_private_names.sh
         language: script
         pass_filenames: false
         always_run: true

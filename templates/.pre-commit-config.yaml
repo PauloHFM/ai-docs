@@ -22,6 +22,20 @@ repos:
         language: script
         stages: [commit-msg]
 
+      # Both pass at once unless docs/private/names.txt exists (gitignored; see README).
+      - id: private-names
+        name: no private names in staged files
+        entry: scripts/check-private-names.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: private-names-msg
+        name: no private names in the commit message
+        entry: scripts/check-private-names.sh
+        language: script
+        stages: [commit-msg]
+
   # --- example gates; replace with this repo's real commands (AGENTS.local.md) ---
   - repo: local
     hooks:
