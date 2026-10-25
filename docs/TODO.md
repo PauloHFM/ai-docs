@@ -10,9 +10,8 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
-- [ ] Before the first push: the unpushed commits name two adopted repos in `DESIGN.md` ADR text
-      and in one commit body (the remote holds one more, in `TODO.md`). Decide whether to rewrite
-      that unpushed history first (the owner runs it; `AGENTS.md` §5 bars the AI) or accept it.
+- [ ] After the force-push, delete the local branch `pre-rewrite-backup` (the owner; `AGENTS.md` §5
+      bars the AI). It holds the old history, the remote's old root included: never push it (ADR-032).
 - [ ] Confirm the `doc caps` workflow runs green on a PR — `origin/main` is behind `main`, so
       CI has not seen the recent commits; the new stamp step (ADR-025, PR-only) has never run.
 - [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v9,

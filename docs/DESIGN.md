@@ -562,7 +562,8 @@
 ## ADR-023 — Commits and PRs name no other repo unless the human asks
 
 - **Date:** 2026-10-24
-- **Status:** Accepted (extends ADR-018's commit rule)
+- **Status:** Accepted (extends ADR-018's commit rule). Its consequence "Commits already made keep
+  their wording" is SUPERSEDED in part by ADR-032; the rest stands.
 - **Context:** A proposed commit message cited the repos its idea came from. Owner: "you dont
   need to refer to other repos in the commits, just explain".
 - **Options considered:**
@@ -749,7 +750,8 @@
 
 - **Date:** 2026-10-24
 - **Status:** Accepted (amends ADR-000: context stays visible, except what is private to one person;
-  makes ADR-023 a check)
+  makes ADR-023 a check). Option 3's rejection is SUPERSEDED in part by ADR-032; the rest stands,
+  so it stays here.
 - **Context:** Thirteen lines in tracked files named adopted repos, `README.md` carried a local path
   and `MEMORY.md` a fact about one machine; part of it is already on the remote. Owner: "Any
   mentions to anything not general for anyone should be on gitignored". ADR-023 had said its rule
@@ -803,3 +805,38 @@
   still lists `AGENTS.local.md` first, a duplicate read where the import already loaded it.
   Codex and other tools were not tried; they should only see an inert `@AGENTS.local.md`.
   Option 3 is open if the subagent cost proves small.
+
+## ADR-032 — History is rewritten once, pushed root included, to name no private name
+
+- **Date:** 2026-10-25
+- **Status:** Accepted (supersedes in part ADR-031's option 3 and ADR-023's consequence on written
+  commits)
+- **Context:** ADR-031 left written history alone and called a rewrite "the owner's call". `main` was
+  31 commits ahead of `origin/main`, a single root commit pushed in August. 8 of the 31 added a
+  listed name in their diff, one message named one, and the root held 4 lines. Owner: "This is the
+  cheapest moment ever to do it, before the first push." Asked whether to leave the root's 4 lines:
+  "we need everything clean so lets apply remotely as well". In plain words: no listed name in
+  anything published, even at the price of replacing the remote's one commit.
+- **Options considered:**
+  1. **`git filter-branch` over `origin/main..main` only.** pro: no force-push, the remote is never
+     touched / con: the root's 4 lines stay published, so the repo is not clean.
+  2. **The same from the root commit, then a force-push of `main`.** pro: nothing listed anywhere /
+     con: §5 bars force-push; the old root stays fetchable by hash until the host collects it, and
+     anyone who fetched it keeps it.
+  3. **`git filter-repo`.** pro: faster, maintained / con: a new dependency (`AGENTS.md` §1) for 32 commits.
+  4. **Accept it (ADR-031's option 4).** con: the push publishes the names for good.
+- **Decision:** Option 2, as a script whose substitutions come from the gitignored names list, so the
+  script itself holds no names; it was first applied to the unpushed range (option 1), then redone
+  from the root. `main` moves only on the owner's OK, after a local backup branch,
+  `pre-rewrite-backup`. The push is `--force-with-lease` pinned to the old root. The OK lifts §5's
+  "never rebase" and "never force-push" for this task only.
+- **Why:** The owner set the proof: the same final tree, the same subjects, authors and dates, and no
+  listed name in any commit's message or blobs. Told that cleaning the remote means a force-push:
+  "to clean remote you need to push to it, so... do the commands needed to do B". Option 2 over 3
+  is the AI's pick from the owner's candidates (filter-repo needs a dependency, which §1 says to
+  ask about); the owner confirmed it by approving the apply.
+- **Consequences:** Provenance survives (32 commits keep subject, author and dates; the final tree is
+  identical; 29 trees and 1 message change bytes), so ADR-031's objection to option 3 no longer
+  holds. Every hash changes, the root's included. The old hashes live on `pre-rewrite-backup` and any
+  worktree branch the coding tool made: never push them. Not covered: clones and fetches made before
+  the force-push, and whatever the host keeps of the old root.
