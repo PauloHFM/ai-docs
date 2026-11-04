@@ -840,3 +840,42 @@
   holds. Every hash changes, the root's included. The old hashes live on `pre-rewrite-backup` and any
   worktree branch the coding tool made: never push them. Not covered: clones and fetches made before
   the force-push, and whatever the host keeps of the old root.
+
+## ADR-033 — A zero-context read of `core/` changes and new ADRs, piloted here
+
+- **Date:** 2026-11-04
+- **Status:** Accepted. The read is a pilot in this repo only, a second reason to spawn beside
+  `AGENTS.md` §7's "genuine fan-out"; the `not run` sentence ships to every repo in `DELEGATION.md`.
+- **Context:** Google's Elephant-Goldfish Model (EGM, `REFERENCES.md`) has a "Goldfish", a subagent
+  with none of the authoring session, review a written design: "a review in the same context is
+  not a Goldfish review". `AGENTS.md` §3 says context nobody else can open does not exist (ADR-000's
+  why), but nothing tests it: whoever checks a rule holds the session that wrote it. §7 counts a
+  fresh agent's missing context as a cost; for a review it is the instrument. EGM also counts a
+  reviewer that returned nothing as `not run`, never as zero findings; `DELEGATION.md` had no rule
+  for an empty reply.
+- **Options considered:**
+  1. **References only.** pro: no risk / con: a reference is opened only on a doubt, and only gates
+     and named triggers get followed (`MEMORY.md`, 2026-09-12).
+  2. **Vendor the `not run` rule and a caveat test** (a caveat stays only if it changes a reader's
+     decision) **in `AGENTS.md` §6.** pro: small / con: §6 already says to cut hedging, and EGM's
+     main idea stays unused.
+  3. **The `not run` rule, the read piloted in `AGENTS.local.md`, EGM's other ideas parked.** pro:
+     tries the main idea where it is cheap to undo; `core/AGENTS.md` unchanged / con: one subagent
+     per such commit.
+- **Decision:** Option 3. `DELEGATION.md` v5 → v6, one sentence in §4; the convention in
+  `AGENTS.local.md`; in `FUTURE.md`, a note on the doc-freshness item (EGM's drift report),
+  installer markers, a PR-size notice and the caveat test.
+- **Why:** Owner: "Lets do the recommended option C" (option 3 here). In plain words: the owner took
+  the recommendation as given and added no reasoning, so the why is the recommendation's: EGM cites
+  usage, not measured outcomes, so the read earns `core/` only by catching things here. Trial
+  (`docs/investigations/2026-11-04-zero-context-review.md`): two Sonnet readers, 44 findings, every
+  quote exact. On §7 and ADR-007, 20, among them three answers to when to spawn. On this ADR's
+  first draft, 24, 22 fixed and 2 in part: a link to a file not yet written, a clash with
+  `DELEGATION.md` §6, and no threshold for promotion.
+- **Consequences:** The reader loads `AGENTS.md` and `AGENTS.local.md`: no session, not no context,
+  which is the test ADR-000 needs, since the repo is what every reader gets. One tier down (§7):
+  whether a smaller reader misses what a peer would catch is untested. Not taken from EGM: one
+  question per turn (§1 asks for three options at once), five reviewers in sequence per design
+  (cost), banned-word lists (guidance, which is not followed). After five reads, counted with
+  `git log --grep 'Zero-context read:'`, the owner decides: promote to `core/AGENTS.md` if at least
+  two led to a fix; drop it if none did.

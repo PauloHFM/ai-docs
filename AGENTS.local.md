@@ -64,6 +64,16 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
   stated in a line or two, it belongs in a template header instead.
 - **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
   `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
+- **Zero-context read before a commit (pilot, ADR-033).** Before proposing a commit (§5) that
+  changes what `core/` or an ADR says (a typo or a stamp does not count), send it to a fresh
+  subagent one tier down — here, a second reason to spawn beside §7's fan-out; a small-tier
+  session skips it. The reader has the repo but none of the session. Its brief names the target,
+  what it may read and the report format, never what the text is meant to say. It paraphrases
+  what the text requires and assumes, then lists findings, each with an exact quote; a wrong
+  paraphrase is a finding. It finds; the parent judges: match every quote (`DELEGATION.md` §4,
+  research variant), fix or decline each finding with why, and end the commit body with
+  `Zero-context read: <fixed> of <found> fixed`. The brief is in
+  `docs/investigations/2026-11-04-zero-context-review.md`.
 
 ## Boundaries — ask before touching
 

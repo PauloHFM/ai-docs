@@ -19,7 +19,9 @@ rules have survived contact with a few real repos.
   it is that decision's option 2, and the answer to the wrap-up pass being human-triggered.
   Build it once the manual pass has run enough times to calibrate what "stale" means.
   **Constraint:** must only *fail*, never rewrite docs — auto-rewriting produces noise nobody
-  reviews. (Size caps: **done**, `scripts/check-doc-caps.sh`.)
+  reviews. (Size caps: **done**, `scripts/check-doc-caps.sh`.) EGM's drift report is the
+  report-only form (`REFERENCES.md`): run weekly, it lists only differences, and the human picks
+  whether the doc or the code changes.
 
 - **Freeze check for concluded investigations** — fail when a file marked `concluded` changes
   beyond its Status or a `Re-checked` line. *Why:* ADR-022 freezes them in prose only; the
@@ -41,6 +43,18 @@ rules have survived contact with a few real repos.
 - **Generating `AGENTS.local.md` commands by inspecting the repo** — read `package.json` /
   `Makefile` / `pyproject.toml` and pre-fill the commands table. Nice, but the table is
   filled once per repo; low payoff.
+
+- **Markers around installer-written content** — what the installer writes into a file humans
+  also edit sits between HTML markers, so a re-run replaces only that block. *Why:* the merge was
+  the whole job of the first adoption (`TODO.md`); EGM's bootstrap keeps human text this way.
+
+- **PR-size notice** — CI comments, without failing, when a change passes a set size; §6 gains
+  the counterweight "do not split one change only to get under it". *Why:* "small, reviewable"
+  is prose only; EGM uses 100 non-test lines or 3 core files.
+
+- **A caveat test for §6** — a caveat stays only if it changes a decision the reader makes;
+  otherwise drop it, narrow it to what was verified, or move it to the step where that decision
+  is made. *Why:* sharper than "cut hedging"; parked by ADR-033, since §6 already points that way.
 
 ## Explicitly rejected
 

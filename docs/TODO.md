@@ -12,13 +12,19 @@ Every item names a concrete outcome, not an area of concern.
 
 - [ ] Open one PR to see the `doc caps` stamp step (ADR-025) run: it is PR-only, so it has never
       run. `main` itself is green since the 2026-10-25 push.
-- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v9,
-      `SESSION-END.md` v7, `DELEGATION.md` v5, cap script v3, `check-commit-msg.sh` v1. The
+- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v10,
+      `SESSION-END.md` v7, `DELEGATION.md` v6, cap script v4, `check-commit-msg.sh` v2,
+      `check-private-names.sh` v1. The
       re-run seeds `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of
       a missing commit-msg hook, add it (ADR-026) and run `pre-commit install` again; where it
       warns of a `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing `CLAUDE.md` first.
 
 ## Next
+
+- [ ] Decide the two `AGENTS.md` §7 findings of the zero-context trial
+      (`docs/investigations/2026-11-04-zero-context-review.md`): when to spawn is answered three
+      ways (fan-out only, mechanical fixes, `DELEGATION.md`'s "tedious and certain"), and "runs the
+      tests" conflicts with `DELEGATION.md`'s "Run ONLY these". Both edit `core/AGENTS.md`.
 
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
       adopted before them, so confirm they fire on a repo whose problems are already known.
