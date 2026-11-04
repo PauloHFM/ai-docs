@@ -65,6 +65,16 @@ than take the first match.
   for the tier rule (§7).
 - [Claude Code settings reference](https://code.claude.com/docs/en/settings-reference) — every key
   and its default: `attribution`, `cleanupPeriodDays`, `autoMemoryEnabled`.
+- [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) — Google, 2026: a
+  deep-context agent drafts, zero-context subagents review the written doc; "a review in the same
+  context is not a Goldfish review". `agents/comprehension.md` paraphrases first;
+  `agents/synthesizer.md` counts a reviewer that returned nothing as `not run`, never clean;
+  `skills/egm-drift-report/` checks docs against code. *Caution:* the workflow is prose the model
+  follows, and the evidence it cites is usage, not measured outcomes.
+- [Elephants, Goldfish and the New Golden Age of Software Engineering](https://research.google/pubs/elephants-goldfish-and-the-new-golden-age-of-software-engineering/)
+  — Rensin, 2026, the essay behind EGM: a fresh session that cannot follow the design doc from the
+  doc alone means the doc needs more detail. *Caution:* read from this abstract; the full text on
+  Medium returned 403 (2026-11-04).
 
 ## Decision records
 
@@ -78,3 +88,7 @@ than take the first match.
 - [gitleaks](https://github.com/gitleaks/gitleaks) — the secrets scan: rules and allowlists.
   *Caution:* its README says "Gitleaks is feature complete." (security patches only); we pin
   `v8.21.2`, its README example uses `v8.24.2`.
+- [EGM link-integrity test](https://github.com/google/elephant-goldfish-model/blob/main/tests/unit/test_link_integrity.py)
+  — a dependency-free relative-link and anchor check: skips code spans, keeps GitHub's one hyphen
+  per space. *Caution:* ported and run here, it flags `templates/` links that resolve only once
+  installed.
