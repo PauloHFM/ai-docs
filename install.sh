@@ -182,7 +182,8 @@ fi
 #     rules a message can break on its own (Conventional Commits, no attribution).
 if [ -f "$pc" ] && ! grep -q 'check-commit-msg' "$pc"; then
   warn ".pre-commit-config.yaml has no commit-msg hook — AGENTS.md §5 will not be checked."
-  printf '     Add to its repos: list, then run: pre-commit install --hook-type commit-msg\n\n'
+  printf '     Add to its repos: list, and default_stages: [pre-commit] at the top (see 2c), then\n'
+  printf '     run: pre-commit install --hook-type commit-msg\n\n'
   sed 's/^/       /' <<'SNIPPET'
 - repo: local
   hooks:
@@ -193,6 +194,13 @@ if [ -f "$pc" ] && ! grep -q 'check-commit-msg' "$pc"; then
       stages: [commit-msg]
 SNIPPET
   printf '\n'
+fi
+
+# 2c. a hook with no `stages:` runs at every installed hook type, so once commit-msg is
+#     installed every such gate runs a second time on the message. default_stages stops it.
+if [ -f "$pc" ] && grep -q 'check-commit-msg' "$pc" && ! grep -q '^default_stages:' "$pc"; then
+  warn ".pre-commit-config.yaml has no default_stages — its gates run again on every commit message."
+  printf '     Add at the top level: default_stages: [pre-commit]\n'
 fi
 
 # 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.

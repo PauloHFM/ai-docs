@@ -72,8 +72,9 @@ else
   bad "commit-msg script not executable"
 fi
 if grep -q 'entry: scripts/check-commit-msg.sh' "$TMP/repo/.pre-commit-config.yaml" \
-   && grep -q 'default_install_hook_types: \[pre-commit, commit-msg\]' "$TMP/repo/.pre-commit-config.yaml"; then
-  ok "seeded pre-commit config runs the commit-msg script and installs its hook type"
+   && grep -q 'default_install_hook_types: \[pre-commit, commit-msg\]' "$TMP/repo/.pre-commit-config.yaml" \
+   && grep -q '^default_stages: \[pre-commit\]' "$TMP/repo/.pre-commit-config.yaml"; then
+  ok "seeded pre-commit config runs the commit-msg script, installs its hook type, keeps gates off it"
 else
   bad "seeded pre-commit config lacks the commit-msg hook"
 fi
@@ -209,10 +210,17 @@ fi
 
 want_out "warns when an existing pre-commit config lacks the commit-msg hook" "no commit-msg hook"
 want_out "prints the commit-msg hook snippet to paste" "entry: scripts/check-commit-msg.sh"
+want_out "says to add default_stages along with the commit-msg hook" "and default_stages: "
+
+setup; git -C "$TMP/repo" init -q       # commit-msg hook present, default_stages missing
+printf 'repos:\n  - repo: local\n    hooks:\n      - id: commit-msg-rules\n        entry: scripts/check-commit-msg.sh\n' \
+  > "$TMP/repo/.pre-commit-config.yaml"
+run_install "$TMP/repo"
+want_out "warns when a config with the commit-msg hook has no default_stages" "has no default_stages"
 
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if grep -q "no doc-caps hook\|no commit-msg hook" <<<"$out"; then
+if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages" <<<"$out"; then
   bad "warned about a seeded config that already has both hooks"
 else
   ok "no warning when the seeded config already has both hooks"

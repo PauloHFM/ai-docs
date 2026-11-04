@@ -6,6 +6,8 @@
 #
 # One `pre-commit install` sets up both: the gates on commit, the AGENTS.md §5 rules on the message.
 default_install_hook_types: [pre-commit, commit-msg]
+# A hook with no `stages:` runs at every installed hook type; this keeps the gates off the message.
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:

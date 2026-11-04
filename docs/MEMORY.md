@@ -49,3 +49,6 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
 - 2026-10-24 — Under pipefail, `printf … | grep -q` fails when grep exits before printf finishes
   (179 of 3000 runs under load). Why it matters: flaky suites and missed matches; use
   `grep -q … <<<"$x"`. Same guard.
+- 2026-11-04 — pre-commit runs a hook with no `stages:` at every installed hook type, so installing
+  commit-msg ran every gate twice per commit. Why it matters: configs need
+  `default_stages: [pre-commit]`; `install.sh` check 2c warns.
