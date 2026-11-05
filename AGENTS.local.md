@@ -64,16 +64,26 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
   stated in a line or two, it belongs in a template header instead.
 - **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
   `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
-- **Zero-context read before a commit (pilot, ADR-033).** Before proposing a commit (§5) that
-  changes what `core/` or an ADR says (a typo or a stamp does not count), send it to a fresh
-  subagent one tier down — here, a second reason to spawn beside §7's fan-out; a small-tier
-  session skips it. The reader has the repo but none of the session. Its brief names the target,
-  what it may read and the report format, never what the text is meant to say. It paraphrases
-  what the text requires and assumes, then lists findings, each with an exact quote; a wrong
-  paraphrase is a finding. It finds; the parent judges: match every quote (`DELEGATION.md` §4,
-  research variant), fix or decline each finding with why, and end the commit body with
-  `Zero-context read: <fixed> of <found> fixed`. The brief is in
-  `docs/investigations/2026-11-04-zero-context-review.md`.
+- **Zero-context read before a commit (pilot, ADR-033, ADR-034).** Before proposing a commit
+  (`AGENTS.md` §5) that adds an ADR or changes what `core/` or an ADR says (a typo or a stamp
+  does not count). A small-tier session cannot spawn: its commit body says
+  `Zero-context read: skipped (small tier)`. Otherwise, in order:
+  1. Write your own findings, one `P|<severity>|<file:line>|<what>` line each, to a scratch file
+     outside the repo, where the reader cannot see it.
+  2. Spawn a fresh subagent one tier down: a reason to spawn beside those in `AGENTS.md` §7, and
+     the one exception to its "Brief it fully", since the brief never says what the text is
+     meant to say. Use the brief in `docs/investigations/2026-11-04-zero-context-review.md`, with
+     "Do not edit, create or delete files" replaced by "Create only your report, at <a second
+     scratch file>".
+  3. You judge what it finds. Match every quote and count from its report file, never by eye
+     (`DELEGATION.md` §4, "Research, not edits"). A paraphrase that misreads the text is a Major
+     against the text. Fix or decline each finding.
+  4. No report after one retry: write `Zero-context read: not run`. Never review it inline in its
+     place — that is a same-session review. Then stage and run the gates.
+  5. The commit body lists your `P|` lines, then each Blocker or Major (the reader's label) not
+     among them — same problem, same place — as `fixed` or `declined: <why>`. It ends
+     `Zero-context read: <found> found, <new> new Blocker/Major fixed, <tokens> reader tokens`,
+     `?` where the tool shows no count.
 
 ## Boundaries — ask before touching
 

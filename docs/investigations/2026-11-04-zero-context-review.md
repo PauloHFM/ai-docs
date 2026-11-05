@@ -60,8 +60,8 @@ No preamble, no closing summary.
 
 | Reader | Target | Findings (Blocker / Major / Nit) | Quotes exact | Subagent tokens | Time |
 |---|---|---|---|---|---|
-| G1 | §7, ADR-007 | 20 (0 / 10 / 10) | 20 of 20 | 100,409 | 4 min 6 s |
-| G2 | first draft of ADR-033's change | 24 (1 / 9 / 14) | 24 of 24 | 85,569 | 3 min 43 s |
+| G1 | §7, ADR-007 | 20 (0 / 8 / 12) | 20 of 20 | 100,409 | 4 min 6 s |
+| G2 | first draft of ADR-033's change | 24 (1 / 8 / 15) | 24 of 24 | 85,569 | 3 min 43 s |
 
 Both paraphrases matched the intent; neither was a finding.
 

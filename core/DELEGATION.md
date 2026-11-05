@@ -1,4 +1,4 @@
-<!-- ai-docs: v6 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v7 — vendored file, do not edit here. Bump on every change to this file. -->
 # DELEGATION — running work on cheaper models
 
 Companion to `AGENTS.md` §7. The parent orchestrates and does all the thinking; cheaper
@@ -96,10 +96,10 @@ claims UNVERIFIED* — and budget a reconciliation pass.
 
 The last three catch the *parent's* mistakes and routinely yield as much as the per-item results.
 A paraphrased error is a failed delegation — re-request the real output. No report at all (a
-timeout, an empty reply, or one missing the list above) means the agent did not run: re-request
-once, then finish it inline (§5) or tell the human it is `not run`, never a pass or zero findings.
-For a from-scratch test file, also ask for a whole-file-revert result ("13 of 101 pass against the
-old code"): one number proving the suite is not vacuous.
+timeout, an empty reply, or one missing what the brief asked for) means the agent did not run:
+re-request once, then finish it inline (§5) or tell the human it is `not run`, never a pass or
+zero findings. For a from-scratch test file, also ask for a whole-file-revert result ("13 of 101
+pass against the old code"): one number proving the suite is not vacuous.
 
 **Research, not edits.** For a read-only fan-out over sources or files, FILES becomes "write
 only to this scratch directory", and the report is one line per claim — `Q|id|exact quote|where`

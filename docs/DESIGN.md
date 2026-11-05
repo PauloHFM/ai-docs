@@ -844,8 +844,9 @@
 ## ADR-033 — A zero-context read of `core/` changes and new ADRs, piloted here
 
 - **Date:** 2026-11-04
-- **Status:** Accepted. The read is a pilot in this repo only, a second reason to spawn beside
-  `AGENTS.md` §7's "genuine fan-out"; the `not run` sentence ships to every repo in `DELEGATION.md`.
+- **Status:** Accepted. The read is a pilot in this repo only, a reason to spawn beside those in
+  `AGENTS.md` §7; the `not run` sentence ships to every repo in `DELEGATION.md`. The last sentence
+  of the Consequences, the promotion bar, is SUPERSEDED by ADR-034; the rest stands.
 - **Context:** Google's Elephant-Goldfish Model (EGM, `REFERENCES.md`) has a "Goldfish", a subagent
   with none of the authoring session, review a written design: "a review in the same context is
   not a Goldfish review". `AGENTS.md` §3 says context nobody else can open does not exist (ADR-000's
@@ -879,3 +880,39 @@
   (cost), banned-word lists (guidance, which is not followed). After five reads, counted with
   `git log --grep 'Zero-context read:'`, the owner decides: promote to `core/AGENTS.md` if at least
   two led to a fix; drop it if none did.
+
+## ADR-034 — The pilot's pass mark counts only what the fresh reader adds
+
+- **Date:** 2026-11-04
+- **Status:** Accepted (supersedes ADR-033's last sentence, the promotion bar)
+- **Context:** ADR-033's bar, "promote to `core/AGENTS.md` if at least two led to a fix", was the
+  AI's pick and never put to the owner. A side review called it easy to hit: the trial reads
+  (`docs/investigations/2026-11-04-zero-context-review.md`) returned 20 and 24 findings, and the
+  parent both fixes and counts them. The one pilot read passes bars 1 and 2 below; bar 3 needs a
+  list written first, which it lacked; bar 4 was not tried. The data could not choose.
+- **Options considered:**
+  1. **Any fix (ADR-033).** con: passes almost always; the parent grades itself.
+  2. **Only fixed Blocker or Major findings.** pro: a one-word change / con: still passes almost
+     always, still self-graded.
+  3. **Blind baseline:** the parent writes its own findings before the read; only fixed Blocker or
+     Major findings missing from that list count, and the owner judges those at the end. pro:
+     tests what EGM is for, a reader without the author's assumptions finding what the author
+     misses / con: a lazy list flatters the reader; minutes per commit.
+  4. **The owner grades every read.** pro: no self-grading / con: owner time on most commits
+     (2026-10-04 to 11-04: 21 of 33 touched `core/` or `DESIGN.md`, an upper bound).
+- **Decision:** Option 3. Reads count from the next commit; the trial (`d04a074`) had no list.
+  After five (`git log --grep 'Zero-context read:'`, not counting `not run` or `skipped`), the
+  owner reads their commit bodies. At least three with a new Blocker or Major the owner agrees
+  mattered: the convention moves from `AGENTS.local.md` to `core/AGENTS.md`. At most one: it is
+  deleted from `AGENTS.local.md`, and the `not run` sentence stays. Otherwise five more, judged
+  alone by the same bar. `TODO.md` carries the review.
+- **Why:** Owner: "Okay, lets do B" (the chat's A, B and C are options 2, 3 and 4 here), after
+  asking which process the options change and whether it reaches other repos. In plain words:
+  once it was clear this is a trial in this repo only, the owner took the recommendation. Asked
+  whether the `not run` sentence should stay local too: "Delegation doc is super important!
+  should be everywhere." It stays in the shared `DELEGATION.md`.
+- **Consequences:** The commit body shows the parent's list beside the reader's new findings, so
+  the owner can check each match; that the list came first rests on the parent's word. Bars 2 and
+  3 both count the reader's own labels, which the parent may not change, so a Nit that mattered
+  does not count: the bar errs strict. Hand-counting the trial's severities got both splits wrong,
+  so the parent counts from the reader's saved report.
