@@ -916,3 +916,32 @@
   3 both count the reader's own labels, which the parent may not change, so a Nit that mattered
   does not count: the bar errs strict. Hand-counting the trial's severities got both splits wrong,
   so the parent counts from the reader's saved report.
+
+## ADR-035 — `AGENTS.md` §7 names fan-out and the delegation gate as its reasons to spawn
+
+- **Date:** 2026-11-04
+- **Status:** Accepted
+- **Context:** The zero-context trial's read of §7 (G1 in
+  `docs/investigations/2026-11-04-zero-context-review.md`) found three answers to when to spawn:
+  §7's "only for genuine fan-out", its own bullet for a single mechanical fix, and
+  `DELEGATION.md`'s "**tedious and certain**; size is not the criterion." It also found that §7's
+  subagent, in v10, "runs the tests", where `DELEGATION.md`'s brief says "Run ONLY these — never
+  the full suite".
+- **Options considered:**
+  1. **Name both reasons in §7:** genuine fan-out, or work that passes `DELEGATION.md`'s gate.
+     pro: smallest change; keeps §7's warning against spawning for ordinary tasks / con: §7 and
+     `DELEGATION.md` both still describe when to delegate.
+  2. **`DELEGATION.md`'s gate only:** §7 drops its own list. pro: one source of truth / con: a
+     reader of `AGENTS.md` alone no longer sees fan-out as a reason.
+  3. **Narrow `DELEGATION.md` to §7:** only fan-out and mechanical fixes. pro: strictest / con:
+     drops delegations that work, such as backlog audits and analysis run in the background.
+- **Decision:** Option 1, `AGENTS.md` v10 → v11. §7 now says: spawn for fan-out or for work that
+  passes the gate, "Everything else is done inline"; the mechanical-fix subagent runs "only its
+  brief's `VERIFY` command, returning failures to the parent". "Recursive escalation" became "no
+  chain of spawns can climb to a stronger model"; `AGENTS.md` no longer says "escalation" at all.
+- **Why:** Owner chose option 1 ("Name both reasons (Recommended)" in the chat's question), with no
+  reasoning of their own, so the why is the recommendation's: the smallest change that answers
+  the question once, and §7 keeps its warning against spawning for ordinary tasks.
+- **Consequences:** In this repo, ADR-033's read is a third reason (`AGENTS.local.md`). "Gate" still
+  has two senses, `DELEGATION.md` §1's checklist in §7 and the pre-commit checks in §2; the file
+  path tells them apart, so it stays.

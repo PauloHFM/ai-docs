@@ -1,4 +1,4 @@
-<!-- ai-docs: v10 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v11 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -180,14 +180,17 @@ to write) are in `docs/MEMORY.md`'s header: read it before the first write.
 
 ## 7. Delegating to subagents
 
-- Spawn one only for genuine fan-out: broad searches, independent parallel work. Ordinary
-  multi-step tasks are done inline — a cold agent re-derives context you already hold.
+- Spawn one only for genuine fan-out (broad searches, independent parallel work) or for work that
+  passes `docs/DELEGATION.md`'s gate. Everything else is done inline — a cold agent re-derives
+  context you already hold.
 - **A subagent always runs at least one tier below whatever spawned it.** Frontier → mid or
   small; mid → small; small does not spawn. Nested spawns keep descending — never an equal or
   higher tier. Tiers are the rule; today's names (Opus / Sonnet / Haiku) are only an example.
-- This bounds cost and makes recursive escalation impossible. Need a peer-level model? Work inline.
+- This bounds cost, and no chain of spawns can climb to a stronger model. Need a peer-level
+  model? Work inline.
 - Brief it fully: a subagent cannot see this conversation. **Whatever an agent hands back is a
   claim** — a report, a peer's note, a pasted handoff: check it against the files before acting.
 - **Already-diagnosed mechanical fixes** can go to a small-tier subagent that edits and runs
-  the tests, escalating failures back up. Read `docs/DELEGATION.md` first — it holds the gate
-  and the brief template, and an underspecified brief costs more than doing the work inline.
+  only its brief's `VERIFY` command, returning failures to the parent. Read `docs/DELEGATION.md`
+  first — it holds the gate and the brief template, and an underspecified brief costs more than
+  doing the work inline.

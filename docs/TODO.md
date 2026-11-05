@@ -12,10 +12,10 @@ Every item names a concrete outcome, not an area of concern.
 
 - [ ] Open one PR to see the `doc caps` stamp step (ADR-025) run: it is PR-only, so it has never
       run. `main` itself is green since the 2026-10-25 push.
-- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v10,
+- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v11,
       `SESSION-END.md` v7, `DELEGATION.md` v7, cap script v4, `check-commit-msg.sh` v2,
-      `check-private-names.sh` v1. The
-      re-run seeds `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of
+      `check-private-names.sh` v1. The re-run seeds `docs/REFERENCES.md` (fill its *This repo*
+      part, ADR-020); where it warns of
       a missing commit-msg hook, add it (ADR-026) and run `pre-commit install` again; where it
       warns of a `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing `CLAUDE.md` first.
 
@@ -24,10 +24,6 @@ Every item names a concrete outcome, not an area of concern.
 - [ ] At five zero-context reads after `d04a074` (`git log --grep 'Zero-context read:'`, not
       counting `not run` or `skipped`), put ADR-034's review to the owner: the new findings in
       those commit bodies, then promote, delete, or five more.
-- [ ] Decide the two `AGENTS.md` §7 findings of the zero-context trial
-      (`docs/investigations/2026-11-04-zero-context-review.md`): when to spawn is answered three
-      ways (fan-out only, mechanical fixes, `DELEGATION.md`'s "tedious and certain"), and "runs the
-      tests" conflicts with `DELEGATION.md`'s "Run ONLY these". Both edit `core/AGENTS.md`.
 
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
       adopted before them, so confirm they fire on a repo whose problems are already known.
@@ -44,7 +40,9 @@ Every item names a concrete outcome, not an area of concern.
       since a repo with no commits has no undo.
 - [ ] Add the markdown link check to CI. Evidence twice now: a dead
       link in this repo's README, then every doc link in an adopted repo's README broken because the
-      files had moved to `docs/`. Both were found by reading, which does not scale.
+      files had moved to `docs/`. Both were found by reading, which does not scale. Start from EGM's
+      test (`REFERENCES.md`), in bash with its own suite; a port flagged the 7 `templates/README.md`
+      links, which resolve only once installed, so templates need checking at their install path.
 - [ ] Run `install.sh --check` against every adopted repo once there is more than one, and
       decide whether it belongs in each repo's CI or stays a manual sync-time command.
 - [ ] Decide whether `AGENTS.local.md` should carry a stack-specific security checklist
