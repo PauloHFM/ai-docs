@@ -24,6 +24,9 @@ Every item names a concrete outcome, not an area of concern.
 - [ ] At five zero-context reads after `d04a074` (`git log --grep 'Zero-context read:'`, not
       counting `not run` or `skipped`), put ADR-034's review to the owner: the new findings in
       those commit bodies, then promote, delete, or five more.
+- [ ] Make `check-private-names.sh` find `docs/private/names.txt` from a worktree too (the main
+      checkout sits beside `git rev-parse --git-common-dir`); today it passes there unchecked
+      (`MEMORY.md`, 2026-11-05). Test first: it is a vendored gate.
 
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
       adopted before them, so confirm they fire on a repo whose problems are already known.

@@ -52,3 +52,9 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
 - 2026-11-04 — pre-commit runs a hook with no `stages:` at every installed hook type, so installing
   commit-msg ran every gate twice per commit. Why it matters: configs need
   `default_stages: [pre-commit]`; `install.sh` check 2c warns.
+- 2026-11-05 — In a worktree the private-names hook passes unchecked: `docs/private/` is gitignored,
+  so the list is absent. Why it matters: worktree commits skip ADR-031's check; grep the staged
+  diff against the main checkout's list.
+- 2026-11-05 — A subagent spawned from a worktree session preloads the launch checkout's
+  `AGENTS.md`, not the worktree's. Why it matters: reading a `core/AGENTS.md` change, it also sees
+  the old rules.
