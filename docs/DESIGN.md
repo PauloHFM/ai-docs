@@ -962,17 +962,17 @@
   2. **Freshness report + trust rules only (skip link check).** pro: smallest diff; zero hook
      changes / con: leaves the broken-link problem open (`TODO.md`).
   3. **Option 1 + opt-in `docs/knowledge/` OKF bundle template.** pro: ready multi-file graph /
-     con: adds a new doc class before any repo hits `CONCEPTS.md`'s limit (ADR-021).
+     con: adds a new doc class before any repo outgrows a single-file `CONCEPTS.md` (ADR-021).
 - **Decision:** Option 1. Add vendored `scripts/check-freshness.sh` v1 (advisory; flags
   `MEMORY.md` >180d, `REFERENCES.md` >180d, `Status: Proposed`, `Review-by:`) and
   `scripts/check-links.sh` v1 (pre-commit + CI; `install.sh` advisory 2d); skip `index.md` in
-  `check-doc-caps.sh` v5 for `docs/investigations/`. Add the 2-line conflict rule to
-  `core/AGENTS.md` v12 §3 (198/200), freshness + re-confirmation to `core/SESSION-END.md` v8,
+  `check-doc-caps.sh` v5 for `docs/investigations/`. Add the 3-line conflict rule to
+  `core/AGENTS.md` v13 §3 (199/200), freshness + re-confirmation to `core/SESSION-END.md` v9,
   and 1-line notes (sanctioned commands, relative links, `index.md`, `Review-by:`) to templates.
 - **Why:** Owner: "Yeah I want to implement learnings from OKF to ai-docs, its not needed to be
   exatcly the same thing", then "lets do 1", "we should share to other repos too, later", and
-  "yes lets do it" — approving the `core/AGENTS.md` v12 addition. In plain words: adopt OKF's
+  "yes lets do it" — approving the `core/AGENTS.md` addition. In plain words: adopt OKF's
   operational guarantees through `ai-docs`' own zero-dependency bash gates and vendored rules,
   skipping OKF's pre-1.0 YAML schema.
 - **Consequences:** Adopted repos get the new scripts on sync and an advisory until `doc-links` is
-  added to `.pre-commit-config.yaml`. `log.md` stays excluded (ADR-010).
+  added to `.pre-commit-config.yaml`. OKF's session `log.md` stays excluded from the doc set (ADR-010).

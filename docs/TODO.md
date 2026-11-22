@@ -12,8 +12,8 @@ Every item names a concrete outcome, not an area of concern.
 
 - [ ] Open one PR to see the `doc caps` stamp step (ADR-025) run: it is PR-only, so it has never
       run. `main` itself is green since the 2026-10-25 push.
-- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v12,
-      `SESSION-END.md` v8, `DELEGATION.md` v7, cap script v5, `check-freshness.sh` v1,
+- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v13,
+      `SESSION-END.md` v9, `DELEGATION.md` v7, cap script v5, `check-freshness.sh` v1,
       `check-links.sh` v1, `check-commit-msg.sh` v2, `check-private-names.sh` v1. The re-run seeds
       `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of a missing
       commit-msg or doc-links hook, add them (ADR-026, ADR-036) and run `pre-commit install` again;
