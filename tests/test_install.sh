@@ -49,16 +49,19 @@ want_exit "install exits 0" 0
 missing=""
 for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md docs/REFERENCES.md \
-         docs/SESSION-END.md scripts/check-doc-caps.sh scripts/check-commit-msg.sh \
+         docs/SESSION-END.md scripts/check-doc-caps.sh scripts/check-freshness.sh \
+         scripts/check-links.sh scripts/check-commit-msg.sh \
          scripts/check-private-names.sh .pre-commit-config.yaml .yamllint \
          .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
-if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ]; then
-  ok "cap script is executable"
+if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ] \
+   && [ -x "$TMP/repo/scripts/check-freshness.sh" ] \
+   && [ -x "$TMP/repo/scripts/check-links.sh" ]; then
+  ok "cap, freshness, and link scripts are executable"
 else
-  bad "cap script not executable"
+  bad "one of cap/freshness/link scripts is not executable"
 fi
 # Claude Code does not load AGENTS.local.md by itself ("Not read"); AGENTS.md has to import it
 if grep -q '@AGENTS\.local\.md' "$TMP/repo/AGENTS.md"; then
@@ -72,11 +75,12 @@ else
   bad "commit-msg script not executable"
 fi
 if grep -q 'entry: scripts/check-commit-msg.sh' "$TMP/repo/.pre-commit-config.yaml" \
+   && grep -q 'entry: scripts/check-links.sh' "$TMP/repo/.pre-commit-config.yaml" \
    && grep -q 'default_install_hook_types: \[pre-commit, commit-msg\]' "$TMP/repo/.pre-commit-config.yaml" \
    && grep -q '^default_stages: \[pre-commit\]' "$TMP/repo/.pre-commit-config.yaml"; then
-  ok "seeded pre-commit config runs the commit-msg script, installs its hook type, keeps gates off it"
+  ok "seeded pre-commit config runs commit-msg and doc-links, installs hook type, keeps gates off it"
 else
-  bad "seeded pre-commit config lacks the commit-msg hook"
+  bad "seeded pre-commit config lacks commit-msg or doc-links hook"
 fi
 if [ -x "$TMP/repo/scripts/check-private-names.sh" ] \
    && [ "$(grep -c 'entry: scripts/check-private-names.sh' "$TMP/repo/.pre-commit-config.yaml")" -eq 2 ]; then
@@ -85,12 +89,14 @@ else
   bad "private-names script or its two hooks are missing"
 fi
 
-# the installed set must pass its own cap check — templates included
-if ( cd "$TMP/repo" && bash scripts/check-doc-caps.sh >/dev/null 2>&1 ); then
-  ok "freshly installed repo passes its own cap check"
+# the installed set must pass its own cap, link, and freshness checks — templates included
+if ( cd "$TMP/repo" && bash scripts/check-doc-caps.sh >/dev/null 2>&1 \
+     && bash scripts/check-links.sh >/dev/null 2>&1 \
+     && bash scripts/check-freshness.sh --strict >/dev/null 2>&1 ); then
+  ok "freshly installed repo passes cap, link, and freshness checks"
 else
-  bad "fresh install fails check-doc-caps.sh" \
-      "$(cd "$TMP/repo" && bash scripts/check-doc-caps.sh 2>&1)"
+  bad "fresh install fails cap, link, or freshness check" \
+      "$(cd "$TMP/repo" && { bash scripts/check-doc-caps.sh; bash scripts/check-links.sh; bash scripts/check-freshness.sh --strict; } 2>&1)"
 fi
 
 # --- opt-in templates are copied by hand, never seeded (ADR-014, ADR-021, ADR-031) ----
@@ -168,6 +174,10 @@ printf '# local edit\n' >> "$TMP/repo/scripts/check-doc-caps.sh"
 run_install "$TMP/repo" --check
 want_out "--check names a hand-edited cap script as MODIFIED" "check-doc-caps.sh — MODIFIED"
 
+printf '# local edit\n' >> "$TMP/repo/scripts/check-links.sh"
+run_install "$TMP/repo" --check
+want_out "--check names a hand-edited link script as MODIFIED" "check-links.sh — MODIFIED"
+
 # --check must never write
 setup; run_install "$TMP/repo" --check
 if [ -z "$(ls -A "$TMP/repo")" ]; then
@@ -211,6 +221,8 @@ fi
 want_out "warns when an existing pre-commit config lacks the commit-msg hook" "no commit-msg hook"
 want_out "prints the commit-msg hook snippet to paste" "entry: scripts/check-commit-msg.sh"
 want_out "says to add default_stages along with the commit-msg hook" "and default_stages: "
+want_out "warns when an existing pre-commit config lacks the doc-links hook" "no doc-links hook"
+want_out "prints the doc-links hook snippet to paste" "entry: scripts/check-links.sh"
 
 setup; git -C "$TMP/repo" init -q       # commit-msg hook present, default_stages missing
 printf 'repos:\n  - repo: local\n    hooks:\n      - id: commit-msg-rules\n        entry: scripts/check-commit-msg.sh\n' \
@@ -220,10 +232,10 @@ want_out "warns when a config with the commit-msg hook has no default_stages" "h
 
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages" <<<"$out"; then
-  bad "warned about a seeded config that already has both hooks"
+if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages\|no doc-links hook" <<<"$out"; then
+  bad "warned about a seeded config that already has all hooks"
 else
-  ok "no warning when the seeded config already has both hooks"
+  ok "no warning when the seeded config already has all hooks"
 fi
 
 setup; git -C "$TMP/repo" init -q       # tool-specific context path

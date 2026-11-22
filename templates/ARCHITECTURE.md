@@ -2,7 +2,9 @@
 
 <!--
 HOW the system is laid out. Not why (that's DESIGN.md), not how to run it (README.md).
-Cap: 300 lines. Past that, split into docs/architecture/<subsystem>.md and link.
+Cap: 300 lines. Past that, split into docs/architecture/<subsystem>.md, add an index.md map
+(`* [Title](file.md) - one-line summary`), and link with relative Markdown links `[text](path.md)`.
+Optional `Review-by: YYYY-MM-DD` triggers a reminder in `scripts/check-freshness.sh`.
 
 Describe boundaries and data flow — the things reading the code doesn't make obvious.
 Do not paste a directory tree that `ls` would produce.

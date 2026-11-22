@@ -1,4 +1,4 @@
-<!-- ai-docs: v7 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v8 — vendored file, do not edit here. Bump on every change to this file. -->
 # SESSION-END — the wrap-up pass
 
 Run it whenever the human says the session is ending. Companion to
@@ -69,6 +69,12 @@ every few weeks by whoever reads the same article next.
 - **Run the cap check** (`scripts/check-doc-caps.sh`). At a cap, the ladder in `AGENTS.md` §4
   applies: summarize harder → move detail to the doc that owns it → split. The cap does not
   move.
+- **Run the freshness report** (`scripts/check-freshness.sh`) — advisory: stale means *check
+  again*, not *wrong*. Include any stale `MEMORY.md` entries (>180d), overdue `REFERENCES.md`
+  checks, lingering `Proposed` ADRs, or reached `Review-by:` dates in the chat report.
+- **Flag meaning edits to confirmed docs** — if this session changed the meaning (not formatting
+  or link fixes) of an `Accepted` ADR, `concluded` investigation, or confirmed spec, list it in
+  the report so the human re-confirms it.
 - **Report what you wrote and what you skipped**, per question, in one line each. "Nothing for
   `DESIGN.md` — no alternative was on the table" is a complete and useful answer. Silence is
   not: an untouched file reads the same whether nothing happened or nobody checked.

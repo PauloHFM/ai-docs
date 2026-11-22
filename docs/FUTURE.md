@@ -9,11 +9,6 @@ rules have survived contact with a few real repos.
   *Why:* without it, "copy to each repo that should get the change" has no definition of
   *each*.
 
-- **Stale-`MEMORY.md`-entry report in CI** — list entries past the 6-month review date.
-  *Why:* removing the `MEMORY.md` file cap (ADR-004) left the lifecycle review as the only
-  thing bounding growth, and it is honor-system. This is its missing enforcement — a report,
-  not a failure, since an old entry may still be true.
-
 - **Doc-freshness hook** — fail when source changed under a watched path but its doc didn't.
   *Why:* the cap check catches bloat; nothing yet catches silent drift. Promoted by ADR-011:
   it is that decision's option 2, and the answer to the wrap-up pass being human-triggered.

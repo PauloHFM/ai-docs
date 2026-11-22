@@ -18,13 +18,15 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 |---|---|
 | All gates | `pre-commit run --all-files` |
 | Cap check | `scripts/check-doc-caps.sh` |
+| Freshness | `scripts/check-freshness.sh` |
+| Link check | `scripts/check-links.sh` |
 | Stamp check | `scripts/check-stamps.sh [base-ref]` (staged vendored files against HEAD) |
-| Tests | `for t in tests/test_*.sh; do bash "$t"; done` (cap script, installer, stamps, commit-msg, private-names) |
+| Tests | `for t in tests/test_*.sh; do bash "$t"; done` (caps, freshness, links, install, stamps, commit-msg, private-names) |
 | Sync check | `./install.sh <repo> --check` (drift only, writes nothing) |
 | Lint shell | `shellcheck scripts/*.sh tests/*.sh install.sh` |
 | Lint YAML | `yamllint .` |
 
-There is no coverage threshold or mutation testing: the only executable code is five scripts,
+There is no coverage threshold or mutation testing: the only executable code is seven scripts,
 each covered by its own suite in `tests/`.
 
 ## Layout
@@ -36,7 +38,8 @@ core/SESSION-END.md   vendored; the session wrap-up checklist. docs/ symlinks to
 templates/            starting points copied into consuming repos
   examples/           filled-in reference versions
   github-workflows/   CI to copy (not this repo's own CI)
-scripts/              check-doc-caps.sh, check-commit-msg.sh, check-private-names.sh (vendored);
+scripts/              check-doc-caps.sh, check-freshness.sh, check-links.sh,
+                      check-commit-msg.sh, check-private-names.sh (vendored);
                       check-stamps.sh (here only)
 tests/                one suite per script, plus test_install.sh and test_hygiene.sh
 docs/private/         GITIGNORED: other repos' names, machine facts (ADR-031); never committed

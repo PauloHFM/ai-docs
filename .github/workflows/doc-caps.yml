@@ -19,8 +19,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Documentation caps (AGENTS.md §4)
         run: bash scripts/check-doc-caps.sh
+      - name: Relative doc links
+        run: bash scripts/check-links.sh
+      - name: Documentation freshness report
+        run: bash scripts/check-freshness.sh
       - name: Cap-script test suite
         run: bash tests/test_doc_caps.sh
+      - name: Freshness-script test suite
+        run: bash tests/test_freshness.sh
+      - name: Links-script test suite
+        run: bash tests/test_links.sh
       - name: Installer test suite
         run: bash tests/test_install.sh
       - name: Stamp-script test suite

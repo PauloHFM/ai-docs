@@ -14,6 +14,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: doc-links
+        name: relative doc links
+        entry: scripts/check-links.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
       - id: commit-msg-rules
         name: commit message rules (AGENTS.md §5)
         entry: scripts/check-commit-msg.sh
@@ -50,6 +57,20 @@ repos:
       - id: doc-caps-tests
         name: check-doc-caps.sh test suite
         entry: tests/test_doc_caps.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: freshness-tests
+        name: check-freshness.sh test suite
+        entry: tests/test_freshness.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: links-tests
+        name: check-links.sh test suite
+        entry: tests/test_links.sh
         language: script
         pass_filenames: false
         always_run: true

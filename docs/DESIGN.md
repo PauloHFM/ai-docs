@@ -945,3 +945,34 @@
 - **Consequences:** In this repo, ADR-033's read is a third reason (`AGENTS.local.md`). "Gate" still
   has two senses, `DELEGATION.md` §1's checklist in §7 and the pre-commit checks in §2; the file
   path tells them apart, so it stays.
+
+## ADR-036 — Adopt OKF learnings as vendored gates and rules, not its wire format
+
+- **Date:** 2026-11-22
+- **Status:** Accepted
+- **Context:** Reviewed OKF (v0.1 blog → v0.3 spec, `REFERENCES.md`) for ideas to adopt across
+  repos. Measuring this repo today found: 339 backtick doc mentions vs 2 relative `.md` links
+  (0 inside `docs/`), honor-system 6-month freshness (`MEMORY.md`, `REFERENCES.md`), and no
+  conflict order or re-confirmation trigger. Piloting OKF v0.3 `validate.py --strict` on `docs/`
+  hit `W120` on vendored files, collided with line-1 stamps, and walked `docs/private/`.
+- **Options considered:**
+  1. **Vendored bash gates + trust/conflict rules (no OKF frontmatter).** pro: dependency-free
+     macOS bash 3.2; closes `TODO.md` link check and `FUTURE.md` stale-memory check; fits caps
+     and `docs/private/` / con: 2 more vendored scripts and a pre-commit hook to wire on sync.
+  2. **Freshness report + trust rules only (skip link check).** pro: smallest diff; zero hook
+     changes / con: leaves the broken-link problem open (`TODO.md`).
+  3. **Option 1 + opt-in `docs/knowledge/` OKF bundle template.** pro: ready multi-file graph /
+     con: adds a new doc class before any repo hits `CONCEPTS.md`'s limit (ADR-021).
+- **Decision:** Option 1. Add vendored `scripts/check-freshness.sh` v1 (advisory; flags
+  `MEMORY.md` >180d, `REFERENCES.md` >180d, `Status: Proposed`, `Review-by:`) and
+  `scripts/check-links.sh` v1 (pre-commit + CI; `install.sh` advisory 2d); skip `index.md` in
+  `check-doc-caps.sh` v5 for `docs/investigations/`. Add the 2-line conflict rule to
+  `core/AGENTS.md` v12 §3 (198/200), freshness + re-confirmation to `core/SESSION-END.md` v8,
+  and 1-line notes (sanctioned commands, relative links, `index.md`, `Review-by:`) to templates.
+- **Why:** Owner: "Yeah I want to implement learnings from OKF to ai-docs, its not needed to be
+  exatcly the same thing", then "lets do 1", "we should share to other repos too, later", and
+  "yes lets do it" — approving the `core/AGENTS.md` v12 addition. In plain words: adopt OKF's
+  operational guarantees through `ai-docs`' own zero-dependency bash gates and vendored rules,
+  skipping OKF's pre-1.0 YAML schema.
+- **Consequences:** Adopted repos get the new scripts on sync and an advisory until `doc-links` is
+  added to `.pre-commit-config.yaml`. `log.md` stays excluded (ADR-010).

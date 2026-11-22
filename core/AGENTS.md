@@ -1,4 +1,4 @@
-<!-- ai-docs: v11 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v12 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -102,6 +102,8 @@ placeholder** — a file with nothing in it teaches everyone to stop opening fil
 - `DESIGN.md` is append-only and dated. A superseded entry stays in place, marked
   `SUPERSEDED by ADR-NNN`; one superseded in part gets a first line saying which sentence.
   A pick the owner has not confirmed is `Status: Proposed`.
+- **When docs disagree:** current over superseded; code/tests for *what is*, human-confirmed
+  (`Accepted` ADR, `AGENTS.local.md`) for *what should be*; fresher over stale. Surface conflicts.
 
 ---
 

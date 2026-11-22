@@ -18,6 +18,8 @@ FROZEN ONCE CONCLUDED. New evidence goes in a new file that supersedes this one;
 EVIDENCE, NOT DECISIONS. A conclusion that decides something becomes an ADR in DESIGN.md; a
   gotcha, a MEMORY.md entry; a term, CONCEPTS.md; next work, TODO.md. Say where each went.
 EVERY NUMBER CARRIES ITS DENOMINATOR, and every input is pinned, so anyone can check it again.
+Optional `Review-by: YYYY-MM-DD` flags when to re-check; optional `docs/investigations/index.md` maps many files.
+Run sanctioned queries/commands in `## Reproduce` verbatim — parameterize only, never rewrite.
 Delete any section that does not apply.
 -->
 

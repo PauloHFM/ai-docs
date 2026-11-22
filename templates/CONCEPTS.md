@@ -15,6 +15,8 @@ NOT DECIDED — a term in use whose meaning is still open says *Not decided* in 
 SOURCES ARE NOT DEFINITIONS — a term from an outside guide enters here only once the project
   adopts it; until then it is something a source says (REFERENCES.md).
 VOCABULARY, NOT REASONS — why a term means what it does lives in DESIGN.md.
+Link `Home` entries with relative Markdown links `[text](path.md)`; optional `Review-by: YYYY-MM-DD`
+triggers a freshness reminder in `scripts/check-freshness.sh`.
 Delete any section below that does not apply. No cap yet: the first instances set it (ADR-021).
 -->
 

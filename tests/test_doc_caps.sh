@@ -78,7 +78,8 @@ check "dated investigations with a Status pass" 0 "docs/investigations — 2 dat
 
 setup; inv 2026-10-24-x.md '**Status:** concluded 2026-10-25'
 printf '# index\n' > docs/investigations/README.md; printf '# tpl\n' > docs/investigations/TEMPLATE.md
-check "an investigation's README.md and TEMPLATE.md are not checked" 0 "docs/investigations — 1 dated"
+printf '# index\n' > docs/investigations/index.md
+check "an investigation's README.md, TEMPLATE.md, and index.md are not checked" 0 "docs/investigations — 1 dated"
 
 setup; inv flash-assists.md '**Status:** open'
 check "an undated investigation fails" 1 "name must be YYYY-MM-DD-<topic>.md"

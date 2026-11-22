@@ -22,6 +22,8 @@ VENDORED='core/AGENTS.md|AGENTS.md
 core/DELEGATION.md|docs/DELEGATION.md
 core/SESSION-END.md|docs/SESSION-END.md
 scripts/check-doc-caps.sh|scripts/check-doc-caps.sh
+scripts/check-freshness.sh|scripts/check-freshness.sh
+scripts/check-links.sh|scripts/check-links.sh
 scripts/check-commit-msg.sh|scripts/check-commit-msg.sh
 scripts/check-private-names.sh|scripts/check-private-names.sh'
 
@@ -118,7 +120,8 @@ while IFS='|' read -r from to; do
 done <<EOF
 $VENDORED
 EOF
-run chmod +x "$TARGET/scripts/check-doc-caps.sh" "$TARGET/scripts/check-commit-msg.sh" \
+run chmod +x "$TARGET/scripts/check-doc-caps.sh" "$TARGET/scripts/check-freshness.sh" \
+  "$TARGET/scripts/check-links.sh" "$TARGET/scripts/check-commit-msg.sh" \
   "$TARGET/scripts/check-private-names.sh"
 
 seed "$SRC/templates/AGENTS.local.md"        "AGENTS.local.md"
@@ -201,6 +204,23 @@ fi
 if [ -f "$pc" ] && grep -q 'check-commit-msg' "$pc" && ! grep -q '^default_stages:' "$pc"; then
   warn ".pre-commit-config.yaml has no default_stages — its gates run again on every commit message."
   printf '     Add at the top level: default_stages: [pre-commit]\n'
+fi
+
+# 2d. relative Markdown links check: keeps doc cross-references clickable and valid.
+if [ -f "$pc" ] && ! grep -q 'check-links' "$pc"; then
+  warn ".pre-commit-config.yaml has no doc-links hook — broken relative links will not be checked locally."
+  printf '     Add to its repos: list:\n\n'
+  sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: doc-links
+      name: relative doc links
+      entry: scripts/check-links.sh
+      language: script
+      pass_filenames: false
+      always_run: true
+SNIPPET
+  printf '\n'
 fi
 
 # 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.

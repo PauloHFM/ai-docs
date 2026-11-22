@@ -24,6 +24,8 @@ templates/  SEEDED — copied once if absent, then owned and edited by that repo
   pointer.md        the stub a tool-specific path may hold instead of context
   examples/         filled-in reference versions (Python)
 scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
+            check-freshness.sh — vendored too; stale-doc & Proposed-ADR report
+            check-links.sh — vendored too; relative Markdown link check (pre-commit + CI)
             check-commit-msg.sh — vendored too; the commit-msg hook for AGENTS.md §5 (ADR-026)
             check-private-names.sh — vendored too; keeps names listed in docs/private/names.txt
               out of commits (ADR-031)
@@ -101,7 +103,7 @@ skips it. List short forms as well as full names: the match is plain text.
 Then fill in `AGENTS.local.md` — the commands table first, it's what gets used every session.
 `templates/examples/AGENTS.local.python.md` is a filled-in reference worth reading first.
 
-The script never commits, and never overwrites a file you own: `AGENTS.md` and the two hook
+The script never commits, and never overwrites a file you own: `AGENTS.md` and the hook
 scripts are **vendored** (always refreshed), everything else is **seeded** (created only when
 absent). One `pre-commit install` then sets up both the commit gates and the commit-message check.
 An existing `README.md` is left alone and flagged for a manual merge.

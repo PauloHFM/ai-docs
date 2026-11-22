@@ -18,6 +18,13 @@ repos:
         pass_filenames: false
         always_run: true
 
+      - id: doc-links
+        name: relative doc links
+        entry: scripts/check-links.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
       - id: commit-msg-rules
         name: commit message rules (AGENTS.md §5)
         entry: scripts/check-commit-msg.sh

@@ -14,6 +14,7 @@ Do NOT write an entry for choices the ecosystem already makes for you.
 
 Every entry records the OPTIONS CONSIDERED — a decision without its rejected
 alternatives is just an assertion.
+Use relative Markdown links `[text](path.md)` for doc cross-references (checked by `scripts/check-links.sh`).
 -->
 
 ## ADR-001 — <title>

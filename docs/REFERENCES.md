@@ -75,6 +75,11 @@ than take the first match.
   — Rensin, 2026, the essay behind EGM: a fresh session that cannot follow the design doc from the
   doc alone means the doc needs more detail. *Caution:* read from this abstract; the full text on
   Medium returned 403 (2026-11-04).
+- [Open Knowledge Format (OKF) v0.3](https://github.com/open-knowledge-format/open-knowledge-format)
+  — Google, 2026 (read 2026-11-22): markdown+frontmatter knowledge bundles, trust tiers
+  (`generated` vs `verified`), `stale_after`, relative cross-links, `index.md` progressive
+  disclosure, and Attested Computations. *Caution:* minor versions before 1.0 allow breaking
+  changes; we adopt its principles, not the wire format.
 
 ## Decision records
 

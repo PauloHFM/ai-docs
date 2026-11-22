@@ -19,6 +19,8 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 
 ## Commands
 
+<!-- Also list sanctioned queries or verification scripts here; parameterize and run verbatim, never rewrite. -->
+
 | Task | Command |
 |---|---|
 | Install | |
