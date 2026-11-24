@@ -22,20 +22,21 @@ setup() {                      # a repo with one clean tracked file and a names 
   git_ add notes.md; git_ commit -q -m init
 }
 
+ok()   { printf '\033[32m  ok\033[0m %s\n' "$1"; pass=$((pass+1)); }
+bad()  { printf '\033[31mFAIL\033[0m %s\n' "$1"; printf '%s\n' "${2:-$out}" | sed 's/^/       /'; fail=$((fail+1)); }
+
 # check <name> <expected-exit> [substring that must appear in output] [script args]
 check() {
   local name="$1" want="$2" needle="${3:-}" out got
   shift 3
   out="$(cd "$TMP" && bash "$SCRIPT" "$@" 2>&1)"; got=$?
   if [ "$got" -ne "$want" ]; then
-    printf '\033[31mFAIL\033[0m %s — exit %d, wanted %d\n' "$name" "$got" "$want"
-    printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
+    bad "$name — exit $got, wanted $want"; return
   fi
   if [ -n "$needle" ] && ! grep -q -- "$needle" <<<"$out"; then
-    printf '\033[31mFAIL\033[0m %s — output missing %s\n' "$name" "$needle"
-    printf '%s\n' "$out" | sed 's/^/       /'; fail=$((fail+1)); return
+    bad "$name — output missing $needle"; return
   fi
-  printf '\033[32m  ok\033[0m %s\n' "$name"; pass=$((pass+1))
+  ok "$name"
 }
 
 setup; check "clean staged files pass" 0
@@ -62,6 +63,31 @@ setup; printf 'fix: sync with SecretRepo\n' > "$TMP/msg"
 check "a listed name in a commit message fails" 1 "commit message" "$TMP/msg"
 setup; printf 'fix: tidy\n# secretrepo is only in a comment line\n' > "$TMP/msg"
 check "comment lines in a message are ignored" 0 "" "$TMP/msg"
+
+# --- linked worktrees: docs/private/names.txt lives only in the main checkout ---
+setup
+git_ worktree add -q "$TMP/wt" -b wt-branch
+out="$(cd "$TMP/wt" && bash "$SCRIPT" 2>&1)"; got=$?
+if [ "$got" -eq 0 ]; then ok "clean worktree passes"
+else bad "clean worktree failed (exit $got)"; fi
+
+printf 'see SecretRepo for details\n' >> "$TMP/wt/notes.md"
+git -C "$TMP/wt" add notes.md
+out="$(cd "$TMP/wt" && bash "$SCRIPT" 2>&1)"; got=$?
+if [ "$got" -eq 1 ] && grep -q -- "notes.md" <<<"$out"; then
+  ok "worktree catches a listed name from main checkout's docs/private/names.txt"
+else
+  bad "worktree missed a listed name (exit $got)"
+fi
+
+printf 'fix: sync with SecretRepo\n' > "$TMP/wt-msg"
+out="$(cd "$TMP/wt" && bash "$SCRIPT" "$TMP/wt-msg" 2>&1)"; got=$?
+if [ "$got" -eq 1 ] && grep -q -- "commit message" <<<"$out"; then
+  ok "worktree catches a listed name in a commit message"
+else
+  bad "worktree missed a listed name in a commit message (exit $got)"
+fi
+git_ worktree remove --force "$TMP/wt"
 
 cd "$ROOT" && rm -rf "$TMP"
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

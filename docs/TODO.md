@@ -14,7 +14,7 @@ Every item names a concrete outcome, not an area of concern.
       run. `main` itself is green since the 2026-10-25 push.
 - [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v13,
       `SESSION-END.md` v9, `DELEGATION.md` v7, cap script v5, `check-freshness.sh` v1,
-      `check-links.sh` v1, `check-commit-msg.sh` v2, `check-private-names.sh` v1. The re-run seeds
+      `check-links.sh` v1, `check-commit-msg.sh` v2, `check-private-names.sh` v2. The re-run seeds
       `docs/REFERENCES.md` (fill its *This repo* part, ADR-020); where it warns of a missing
       commit-msg or doc-links hook, add them (ADR-026, ADR-036) and run `pre-commit install` again;
       where it warns of a `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing
@@ -25,9 +25,6 @@ Every item names a concrete outcome, not an area of concern.
 - [ ] At five zero-context reads after `d04a074` (`git log --grep 'Zero-context read:'`, not
       counting `not run` or `skipped`), put ADR-034's review to the owner: the new findings in
       those commit bodies, then promote, delete, or five more.
-- [ ] Make `check-private-names.sh` find `docs/private/names.txt` from a worktree too (the main
-      checkout sits beside `git rev-parse --git-common-dir`); today it passes there unchecked
-      (`MEMORY.md`, 2026-11-05). Test first: it is a vendored gate.
 
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
       adopted before them, so confirm they fire on a repo whose problems are already known.
