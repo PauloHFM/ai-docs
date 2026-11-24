@@ -3,9 +3,9 @@
 #
 #   ./install.sh [target-repo] [--dry-run|--check]
 #
-# Safe to re-run: this is also the sync path. AGENTS.md is vendored and always
-# refreshed; every other file is seeded only when missing, so nothing you own is
-# ever overwritten.
+# Safe to re-run: this is also the sync path. Vendored files are always refreshed;
+# seeded files are created only when missing, and `.gitignore` gets `docs/private/`
+# appended idempotently so nothing else you own is ever overwritten.
 #
 #   --dry-run   show what a sync would do, write nothing
 #   --check     report drift only: version behind, or hand-edited. Exit 1 if either.
@@ -141,6 +141,24 @@ else
   seed "$SRC/templates/README.md" "README.md"
 fi
 
+# Ensure docs/private/ is gitignored in every repo (ADR-037).
+if git -C "$TARGET" check-ignore -q docs/private/names.txt 2>/dev/null \
+   || { [ -f "$TARGET/.gitignore" ] && grep -Eq '^[[:space:]]*docs/private/?[[:space:]]*$' "$TARGET/.gitignore"; }; then
+  printf '  =  .gitignore (docs/private/ already ignored)\n'
+elif [ "$DRY" -eq 1 ]; then
+  printf '  +  .gitignore (would add docs/private/)\n'
+elif [ -f "$TARGET/.gitignore" ]; then
+  if [ -s "$TARGET/.gitignore" ] && [ -n "$(tail -c 1 "$TARGET/.gitignore")" ]; then
+    run printf '\ndocs/private/\n' >> "$TARGET/.gitignore"
+  else
+    run printf 'docs/private/\n' >> "$TARGET/.gitignore"
+  fi
+  printf '  ^  .gitignore (added docs/private/)\n'
+else
+  run printf 'docs/private/\n' > "$TARGET/.gitignore"
+  printf '  +  .gitignore (added docs/private/)\n'; seeded=$((seeded+1))
+fi
+
 printf '\n%d vendored, %d created, %d left alone\n' "$vendored" "$seeded" "$kept"
 
 # --- advisories: what the install cannot fix for you ------------------------
@@ -223,6 +241,28 @@ SNIPPET
   printf '\n'
 fi
 
+# 2e. private-names hooks: wired unconditionally so creating docs/private/names.txt works at once (ADR-037).
+if [ -f "$pc" ] && ! grep -q 'check-private-names' "$pc"; then
+  warn ".pre-commit-config.yaml has no private-names hook — docs/private/names.txt will not be enforced."
+  printf '     Add to its repos: list (the second hook needs the commit-msg hook type installed):\n\n'
+  sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: private-names
+      name: no private names in staged files
+      entry: scripts/check-private-names.sh
+      language: script
+      pass_filenames: false
+      always_run: true
+    - id: private-names-msg
+      name: no private names in the commit message
+      entry: scripts/check-private-names.sh
+      language: script
+      stages: [commit-msg]
+SNIPPET
+  printf '\n'
+fi
+
 # 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.
 #    A path that already holds one is the fixed state, so warning about it trains people
 #    to ignore the check. Heuristic: short, and it names AGENTS.md. Anything longer is
@@ -282,34 +322,19 @@ if [ -n "$shadow" ]; then
   fi
 fi
 
-# 5. the private-notes pattern (docs/private/, ADR-031). Where a repo uses it, two things must hold or
-#    its point is lost: the folder is gitignored, and a hook runs the names check. A repo that does
-#    not use the pattern is not asked about it.
+# 5. the private-notes pattern (docs/private/, ADR-031/ADR-037). Defense-in-depth check when the folder exists.
 if [ -d "$TARGET/docs/private" ]; then
   if [ -n "$top" ] && ! git -C "$TARGET" check-ignore -q docs/private/names.txt 2>/dev/null; then
     warn "docs/private/ exists but is not gitignored — its contents would be committed."
     printf '     Add this line to .gitignore: docs/private/\n'
   fi
-  if [ -f "$TARGET/docs/private/names.txt" ] && [ -f "$pc" ] && ! grep -q 'check-private-names' "$pc"; then
-    warn ".pre-commit-config.yaml has no private-names hook — docs/private/names.txt is not enforced."
-    printf '     Add to its repos: list (the second hook needs the commit-msg hook type installed):\n\n'
-    sed 's/^/       /' <<'SNIPPET'
-- repo: local
-  hooks:
-    - id: private-names
-      name: no private names in staged files
-      entry: scripts/check-private-names.sh
-      language: script
-      pass_filenames: false
-      always_run: true
-    - id: private-names-msg
-      name: no private names in the commit message
-      entry: scripts/check-private-names.sh
-      language: script
-      stages: [commit-msg]
-SNIPPET
-    printf '\n'
-  fi
+fi
+
+# 6. stale "all 7" doc-set header in AGENTS.local.md once REFERENCES.md is present (ADR-037).
+if [ -f "$TARGET/docs/REFERENCES.md" ] && [ -f "$TARGET/AGENTS.local.md" ] \
+   && grep -Eq '^\*\*Doc set:\*\*.*all 7\b' "$TARGET/AGENTS.local.md"; then
+  warn "AGENTS.local.md still says \"all 7\" while docs/REFERENCES.md is in the doc set."
+  printf '     Update its Doc set line to "all 8" and list docs/REFERENCES.md if it lists topic docs.\n'
 fi
 
 [ "$advisories" -eq 0 ] && printf '  =  nothing to flag\n'

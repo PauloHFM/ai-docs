@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# ai-docs: v1 — vendored file, do not edit here. Bump on every change to this file.
+# ai-docs: v2 — vendored file, do not edit here. Bump on every change to this file.
 # Verifies relative Markdown links [text](target) resolve to real files in the repo.
+# For missing gitignored targets inside a git repo, checks the ignored root (shortest
+# ignored ancestor directory): fails if that root exists on disk, counts as local-only
+# if absent or if only the file itself is ignored. Outside git, missing targets fail.
 # Checks README.md, AGENTS.md, AGENTS.local.md, and docs/**/*.md (skipping docs/private/,
-# docs/archive/, fenced/inline code, HTML comments, external URIs, and #anchors).
+# docs/archive/, code blocks, comments, external URIs, and #anchors).
 set -uo pipefail
 
 files=""
@@ -26,9 +29,13 @@ if [ -z "$files" ]; then
   exit 0
 fi
 
+missing_file="$(mktemp)"
+ignored_file="$(mktemp)"
+existing_dirs_file="$(mktemp)"
+trap 'rm -f "$missing_file" "$ignored_file" "$existing_dirs_file"' EXIT
+
 file_count=0
 link_count=0
-fail=0
 
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -118,14 +125,142 @@ while IFS= read -r file; do
     esac
 
     if [ ! -e "$resolved" ]; then
-      printf '\033[31mFAIL\033[0m %s:%s — broken link: %s\n' "$file" "$lineno" "$raw"
-      fail=1
+      printf '%s\t%s\t%s\t%s\n' "$file" "$lineno" "$raw" "$resolved" >> "$missing_file"
     fi
   done <<<"$extracted"
 done <<<"$files"
+
+local_only=0
+fail=0
+
+if [ -s "$missing_file" ]; then
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    # Emit each unique normalized target plus its ancestor directories (trailing `/`)
+    # so git check-ignore reveals both whether the target is ignored and its ignored root.
+    # shellcheck disable=SC2016
+    awk -F '\t' '
+      function norm_path(p,   trail, n, parts, i, top, stk, res) {
+        trail = (substr(p, length(p), 1) == "/") ? "/" : ""
+        n = split(p, parts, "/")
+        top = 0
+        for (i = 1; i <= n; i++) {
+          if (parts[i] == "" || parts[i] == ".") continue
+          if (parts[i] == "..") {
+            if (top > 0 && stk[top] != "..") top--
+            else stk[++top] = ".."
+          } else {
+            stk[++top] = parts[i]
+          }
+        }
+        if (top == 0) return "."
+        res = stk[1]
+        for (i = 2; i <= top; i++) res = res "/" stk[i]
+        return res trail
+      }
+      function emit(cand) {
+        if (!(cand in seen)) { seen[cand] = 1; print cand }
+      }
+      {
+        np = norm_path($4)
+        if (np == "." || substr(np, 1, 3) == "../" || np == "..") next
+        emit(np)
+        base = np
+        sub(/\/$/, "", base)
+        n = split(base, parts, "/")
+        anc = ""
+        for (i = 1; i < n; i++) {
+          anc = (anc == "") ? parts[i] : anc "/" parts[i]
+          emit(anc "/")
+        }
+      }
+    ' "$missing_file" | git check-ignore --stdin > "$ignored_file" 2>/dev/null || true
+
+    while IFS= read -r ig; do
+      case "$ig" in
+        */) [ -d "$ig" ] && printf '%s\n' "$ig" >> "$existing_dirs_file" ;;
+      esac
+    done < "$ignored_file"
+  fi
+
+  # Partition missing targets: non-ignored or under an existing ignored root -> FAIL;
+  # under an absent ignored root or ignored as a file only -> local-only.
+  # Read files in BEGIN so an empty ignored/existing_dirs file never triggers NR == FNR.
+  # shellcheck disable=SC2016
+  res="$(awk -F '\t' -v ig="$ignored_file" -v ed="$existing_dirs_file" '
+    function norm_path(p,   trail, n, parts, i, top, stk, res) {
+      trail = (substr(p, length(p), 1) == "/") ? "/" : ""
+      n = split(p, parts, "/")
+      top = 0
+      for (i = 1; i <= n; i++) {
+        if (parts[i] == "" || parts[i] == ".") continue
+        if (parts[i] == "..") {
+          if (top > 0 && stk[top] != "..") top--
+          else stk[++top] = ".."
+        } else {
+          stk[++top] = parts[i]
+        }
+      }
+      if (top == 0) return "."
+      res = stk[1]
+      for (i = 2; i <= top; i++) res = res "/" stk[i]
+      return res trail
+    }
+    BEGIN {
+      while ((getline line < ig) > 0) ignored[line] = 1
+      close(ig)
+      while ((getline line < ed) > 0) existing_dir[line] = 1
+      close(ed)
+    }
+    {
+      np = norm_path($4)
+      if (!(np in ignored)) {
+        printf "FAIL\t%s\t%s\t%s\n", $1, $2, $3
+        broken++
+        next
+      }
+      base = np
+      sub(/\/$/, "", base)
+      n = split(base, parts, "/")
+      anc = ""
+      root = ""
+      for (i = 1; i < n; i++) {
+        anc = (anc == "") ? parts[i] : anc "/" parts[i]
+        if ((anc "/") in ignored) {
+          root = anc "/"
+          break
+        }
+      }
+      if (root != "" && (root in existing_dir)) {
+        printf "FAIL\t%s\t%s\t%s\n", $1, $2, $3
+        broken++
+      } else {
+        local_only++
+      }
+    }
+    END { printf "COUNTS\t%d\t%d\n", local_only + 0, broken + 0 }
+  ' "$missing_file")"
+
+  while IFS=$'\t' read -r kind a b c; do
+    case "$kind" in
+      FAIL)
+        printf '\033[31mFAIL\033[0m %s:%s — broken link: %s\n' "$a" "$b" "$c"
+        fail=1
+        ;;
+      COUNTS)
+        local_only="$a"
+        ;;
+    esac
+  done <<<"$res"
+fi
 
 if [ "$fail" -ne 0 ]; then
   printf '\nBroken relative links found. Fix the path or remove the dead link.\n'
   exit 1
 fi
-printf 'Links ok (%d file(s), %d relative link(s) checked).\n' "$file_count" "$link_count"
+
+if [ "$local_only" -gt 0 ]; then
+  printf 'Links ok (%d file(s), %d relative link(s) checked, %d local-only).\n' \
+    "$file_count" "$link_count" "$local_only"
+else
+  printf 'Links ok (%d file(s), %d relative link(s) checked).\n' "$file_count" "$link_count"
+fi

@@ -84,7 +84,7 @@ A standard that is meant to be shown should not name your other repos, clients o
 and their reasoning stay committed as the worked example; the private detail goes in a gitignored
 `docs/private/` (ADR-031). To use the pattern in a repo:
 
-1. Put `docs/private/` in `.gitignore` (`install.sh` warns if the folder exists and is not ignored).
+1. `install.sh` already adds `docs/private/` to `.gitignore` (and warns if it is ever unignored).
 2. Copy `templates/private/*` into `docs/private/` and list your names in `names.txt`.
 3. `pre-commit install` — the seeded config already runs `scripts/check-private-names.sh` on staged
    files and on the commit message. It passes whenever `names.txt` is absent.
