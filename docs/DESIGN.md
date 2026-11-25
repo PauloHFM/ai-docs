@@ -748,6 +748,9 @@
 
 ## ADR-031 — What is private to one person lives in a gitignored `docs/private/`
 
+Superseded in part by ADR-037: `install.sh` now adds `docs/private/` to `.gitignore` and warns
+unconditionally on missing private-names hooks.
+
 - **Date:** 2026-10-24
 - **Status:** Accepted (amends ADR-000: context stays visible, except what is private to one person;
   makes ADR-023 a check). Option 3's rejection is SUPERSEDED in part by ADR-032; the rest stands,
@@ -948,6 +951,9 @@
 
 ## ADR-036 — Adopt OKF learnings as vendored gates and rules, not its wire format
 
+Superseded in part by ADR-037 (Decision's `check-links.sh` v1): v2 treats missing targets under
+an absent gitignored root or ignored as a file only as local-only inside git repos.
+
 - **Date:** 2026-11-22
 - **Status:** Accepted
 - **Context:** Reviewed OKF (v0.1 blog → v0.3 spec, `REFERENCES.md`) for ideas to adopt across
@@ -976,3 +982,34 @@
   skipping OKF's pre-1.0 YAML schema.
 - **Consequences:** Adopted repos get the new scripts on sync and an advisory until `doc-links` is
   added to `.pre-commit-config.yaml`. OKF's session `log.md` stays excluded from the doc set (ADR-010).
+
+## ADR-037 — Local-only link targets, automatic `docs/private/` ignore, wired names hooks, and `all 8` doc-set check
+
+- **Date:** 2026-11-23
+- **Status:** Accepted (amends ADR-030's "must never edit what a repo owns" for `.gitignore`
+  only, ADR-031, and ADR-036)
+- **Context:** Re-syncing consuming repos exposed four gaps: (1) committed docs linking to a
+  gitignored folder pass locally but failed in CI/clones; (2) `install.sh` only warned after
+  `docs/private/` existed, leaving a newly created folder committable; (3) `install.sh` gated
+  `private-names` hook warnings on `names.txt`; (4) older `AGENTS.local.md` files still said
+  `all 7` after `REFERENCES.md` joined the doc set.
+- **Options considered (on `.gitignore` and `all 7`):**
+  1. **Append `docs/private/` to `.gitignore` idempotently and check `all 7` in `Checks:`.**
+     pro: prevents accidental commits on day 1; keeps `--check` vendored-only for CI / con: one
+     explicit exception to `install.sh` never editing repo-owned files.
+  2. **Warn only on `.gitignore`; check `all 7` in `--check` too.** pro: keeps invariant /
+     con: leaves fresh repos unprotected and mixes prose checks into `--check`.
+- **Decision:** Adopt all four fixes: (1) `scripts/check-links.sh` v2 runs `git check-ignore`
+  on missing targets and trailing-slash ancestors inside git: if the shortest ignored ancestor
+  exists on disk, fail (caught on the machine that holds the evidence); if absent (clone/CI/
+  worktree) or only the file itself is ignored, count as `local-only` (outside git, always fail);
+  (2) `install.sh` idempotently adds `docs/private/` to `.gitignore` (respecting `--dry-run`,
+  keeping Check 5 as defense-in-depth); (3) `install.sh` Check 2e warns unconditionally when
+  `check-private-names` hooks are missing; (4) `install.sh` Check 6 warns when
+  `docs/REFERENCES.md` exists and `AGENTS.local.md` still says `all 7`.
+- **Why:** Owner: "lets try to fix everything first ... we need that ai-docs session to do all the
+  fixes in other repos too." In plain words: close all four downstream gaps in `ai-docs` first
+  so every adopted repo gets the complete, safe baseline in one sync.
+- **Consequences:** `.gitignore` is the sole repo-owned file `install.sh` may append to. Repos
+  with gitignored evidence folders pass `check-links.sh` in CI and clones without hiding deleted
+  reports locally; `check-links.sh` v2 rolls out with the re-sync in `TODO.md`.

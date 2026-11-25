@@ -3,9 +3,14 @@
 # Run: tests/test_links.sh
 set -uo pipefail
 
+# git exports GIT_DIR, GIT_INDEX_FILE and friends to hooks; drop them so fixture git repos stay isolated.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY \
+  GIT_ALTERNATE_OBJECT_DIRECTORIES
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="$ROOT/scripts/check-links.sh"
 TMP="$ROOT/tests/.tmp-links"
+export GIT_CEILING_DIRECTORIES="$ROOT/tests"
 pass=0; fail=0
 
 setup() {
@@ -58,6 +63,34 @@ printf 'See [bad](nope.md).\n' > docs/private/p.md
 printf 'See [bad](nope.md).\n' > docs/archive/a.md
 printf 'See [bad](nope.md).\n' > templates/t.md
 check "skips docs/private/, docs/archive/, and templates/" 0 "Links ok"
+
+# --- gitignored missing targets inside a git repo ----------------------------
+# Case 1: ignored root dir is absent (clone / CI / worktree) -> local-only
+setup
+git -C "$TMP" init -q
+printf 'reports/validation/\n' > "$TMP/.gitignore"
+printf 'See [ev](reports/validation/run/a.json) and [dir](reports/validation/run/).\n' >> "$TMP/README.md"
+printf 'See [run](../reports/validation/run/b.md).\n' >> "$TMP/docs/DESIGN.md"
+check "missing links under absent ignored root pass as local-only" 0 "3 local-only"
+
+# Case 2: ignored root dir exists on disk (laptop with evidence) -> missing link fails
+mkdir -p "$TMP/reports/validation"
+check "missing links under an existing ignored root fail" 1 "broken link: reports/validation/run/a.json"
+
+# Case 3: only the file itself is ignored (parent dir exists) -> local-only
+setup
+git -C "$TMP" init -q
+printf 'docs/local-note.md\n*.local.md\n' > "$TMP/.gitignore"
+printf 'See [one](docs/local-note.md) and [two](docs/other.local.md).\n' >> "$TMP/README.md"
+check "missing file-only ignored targets pass as local-only" 0 "2 local-only"
+
+printf 'See [real-bad](docs/nope.md).\n' >> "$TMP/README.md"
+check "non-ignored missing link still fails alongside gitignored local-only links" 1 "broken link: docs/nope.md"
+
+setup
+printf 'reports/\n' > "$TMP/.gitignore"
+printf 'See [ev](reports/evidence.md).\n' >> "$TMP/README.md"
+check "outside a git repo, missing link matching .gitignore still fails" 1 "broken link: reports/evidence.md"
 
 cd "$ROOT" && rm -rf "$TMP"
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

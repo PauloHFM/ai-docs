@@ -223,6 +223,8 @@ want_out "prints the commit-msg hook snippet to paste" "entry: scripts/check-com
 want_out "says to add default_stages along with the commit-msg hook" "and default_stages: "
 want_out "warns when an existing pre-commit config lacks the doc-links hook" "no doc-links hook"
 want_out "prints the doc-links hook snippet to paste" "entry: scripts/check-links.sh"
+want_out "warns when an existing pre-commit config lacks the private-names hook (even without docs/private/)" "no private-names hook"
+want_out "prints the private-names hook snippet" "entry: scripts/check-private-names.sh"
 
 setup; git -C "$TMP/repo" init -q       # commit-msg hook present, default_stages missing
 printf 'repos:\n  - repo: local\n    hooks:\n      - id: commit-msg-rules\n        entry: scripts/check-commit-msg.sh\n' \
@@ -232,7 +234,7 @@ want_out "warns when a config with the commit-msg hook has no default_stages" "h
 
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages\|no doc-links hook" <<<"$out"; then
+if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages\|no doc-links hook\|no private-names hook" <<<"$out"; then
   bad "warned about a seeded config that already has all hooks"
 else
   ok "no warning when the seeded config already has all hooks"
@@ -328,43 +330,52 @@ HOME="$TMP" run_install "$TMP/repo"
 if flagged; then bad "counted the user-level .claude/CLAUDE.md, which Claude Code does not treat as shadowing"
 else ok "the user-level .claude/CLAUDE.md does not count"; fi
 
-# --- the private-notes pattern (docs/private/) is only checked where a repo uses it ------
+# --- docs/private/ is added to .gitignore idempotently; Check 5 & Check 6 -----
 setup; git -C "$TMP/repo" init -q
 run_install "$TMP/repo"
-if grep -q "docs/private" <<<"$out"; then
-  bad "mentioned docs/private/ in a repo that does not use it"
+if [ -f "$TMP/repo/.gitignore" ] && grep -qx 'docs/private/' "$TMP/repo/.gitignore"; then
+  ok "install adds docs/private/ to .gitignore in a fresh repo"
 else
-  ok "says nothing about docs/private/ where the pattern is not in use"
+  bad "install did not add docs/private/ to .gitignore"
+fi
+
+setup; git -C "$TMP/repo" init -q; printf '*.log' > "$TMP/repo/.gitignore"
+run_install "$TMP/repo"
+run_install "$TMP/repo"
+if [ "$(grep -cx 'docs/private/' "$TMP/repo/.gitignore")" -eq 1 ] && grep -q '^\*\.log$' "$TMP/repo/.gitignore"; then
+  ok "appends docs/private/ cleanly without trailing newline and is idempotent"
+else
+  bad ".gitignore append failed or duplicated" "$(cat "$TMP/repo/.gitignore")"
 fi
 
 setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"
-run_install "$TMP/repo"
-want_out "warns when docs/private/ exists but is not gitignored" "docs/private/ exists but is not gitignored"
-want_out "names the line to add" "Add this line to .gitignore: docs/private/"
+run_install "$TMP/repo" --dry-run
+want_out "dry-run reports it would add docs/private/ and still warns if unignored" "would add docs/private/"
+want_out "warns when docs/private/ exists and is not gitignored" "docs/private/ exists but is not gitignored"
+if [ -e "$TMP/repo/.gitignore" ]; then bad "--dry-run created .gitignore"; else ok "--dry-run did not create .gitignore"; fi
 
-setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"
 run_install "$TMP/repo"
 if grep -q "not gitignored" <<<"$out"; then
-  bad "warned although docs/private/ is gitignored"
+  bad "warned about unignored docs/private/ after install added it to .gitignore"
 else
-  ok "no warning when docs/private/ is gitignored"
+  ok "install makes docs/private/ gitignored so Check 5 passes"
 fi
 
-setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
-printf 'somename\n' > "$TMP/repo/docs/private/names.txt"
-printf 'repos:\n  - repo: local\n    hooks:\n      - id: x\n        entry: echo\n' \
-  > "$TMP/repo/.pre-commit-config.yaml"
+setup; git -C "$TMP/repo" init -q
 run_install "$TMP/repo"
-want_out "warns when a names list exists but the config has no private-names hook" "no private-names hook"
-want_out "prints the private-names hook snippet" "entry: scripts/check-private-names.sh"
+sed -i.bak 's/\*\*Doc set:\*\* all 8/\*\*Doc set:\*\* all 7/' "$TMP/repo/AGENTS.local.md"
+rm -f "$TMP/repo/AGENTS.local.md.bak"
+run_install "$TMP/repo"
+want_out "Check 6 warns when AGENTS.local.md still says all 7 with REFERENCES.md present" 'still says "all 7"'
 
-setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"; printf 'docs/private/\n' > "$TMP/repo/.gitignore"
-printf 'somename\n' > "$TMP/repo/docs/private/names.txt"
+sed -i.bak 's/\*\*Doc set:\*\* all 7/\*\*Doc set:\*\* all 8/' "$TMP/repo/AGENTS.local.md"
+rm -f "$TMP/repo/AGENTS.local.md.bak"
 run_install "$TMP/repo"
-if grep -q "no private-names hook" <<<"$out"; then
-  bad "warned about a seeded config that already has the private-names hooks"
+if grep -q 'still says "all 7"' <<<"$out"; then
+  bad "Check 6 warned on all 8"
 else
-  ok "no warning when the seeded config already has the private-names hooks"
+  ok "Check 6 stays silent when AGENTS.local.md says all 8"
 fi
 
 # --- guard rails -----------------------------------------------------------
