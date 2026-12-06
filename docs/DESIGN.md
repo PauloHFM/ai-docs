@@ -922,6 +922,9 @@ unconditionally on missing private-names hooks.
 
 ## ADR-035 — `AGENTS.md` §7 names fan-out and the delegation gate as its reasons to spawn
 
+> **Superseded in part by ADR-038:** the inline default and narrow spawn list in `AGENTS.md` §7.
+> The `VERIFY`-only rule stands.
+
 - **Date:** 2026-11-04
 - **Status:** Accepted
 - **Context:** The zero-context trial's read of §7 (G1 in
@@ -1013,3 +1016,36 @@ an absent gitignored root or ignored as a file only as local-only inside git rep
 - **Consequences:** `.gitignore` is the sole repo-owned file `install.sh` may append to. Repos
   with gitignored evidence folders pass `check-links.sh` in CI and clones without hiding deleted
   reports locally; `check-links.sh` v2 rolls out with the re-sync in `TODO.md`.
+
+## ADR-038 — Orchestrator-first delegation and zero-rule-loss compression of `core/`
+
+- **Date:** 2026-12-06
+- **Status:** Accepted (supersedes in part ADR-035's inline default; keeps ADR-000 and ADR-007)
+- **Context:** Agents were orchestrating inline instead of delegating: `AGENTS.md` §7 defaulted
+  to inline (*"Everything else is done inline"*) and narrowed spawning to fan-out or
+  `DELEGATION.md`'s mechanical-fix gate, while `DELEGATION.md` assumed the parent orchestrates.
+  Meanwhile `core/AGENTS.md` (199L) and `core/SESSION-END.md` (93L) held 30% and 23% cross-
+  instructions, duplicates, and rationale prose.
+- **Options considered:**
+  1. **3-file progressive-disclosure slimdown** (`AGENTS.md` ~140L; keep `DELEGATION.md` and
+     `SESSION-END.md` on-demand, deduped). pro: ~32% lighter across turns/subagents, keeps all
+     batch safety guardrails (`MEMORY.md` 2026-08-13) and structured wrap-up, no `install.sh`
+     migration / con: 3 vendored files remain.
+  2. **Drop `DELEGATION.md` (2 files).** con: bloats `AGENTS.md` or drops batch guardrails right
+     as delegation increases; reverses ADR-007.
+  3. **Single `AGENTS.md` (1 file) or split `CAPS.md` (4 files).** con: either wastes per-turn
+     context and breaks ADR-011's trigger, or reverses ADR-009.
+- **Decision:** Option 1. `AGENTS.md` v14 §7 flips the default: **parent orchestrates, everything
+  else is delegated** (listing the exact inline exceptions), adds a 1-line pre-action split
+  trigger, and maps tiers (frontier → mid/small; mid → small; small inline). `DELEGATION.md` v8
+  replaces the conflicting §1 gate with Read-only vs Edits/tests tracks and a 4-line read-only
+  brief while keeping all §2–§6 guardrails. `SESSION-END.md` v10 adds a delegation audit bullet.
+- **Why:** Owner: *"yeah lets do 1, but remember we want to delegate, so summarizing and deleting
+  the things we talked about earlier is really important too. maybe we just state what the
+  orchestrator do, and everything else is delegated?"* In plain words: define only what the
+  parent keeps inline, delegate the rest, and cut duplicate prose so `AGENTS.md` stays crisp
+  across repos. In a 6-task Flash trial, Baseline sent an approved 4-file change inline citing
+  *"Everything else is done inline"*; the new rule delegated research and designed edits with a
+  pre-action split. Compression reduced `core/` from 420L (23,764B) to 286L (16,480B).
+- **Consequences:** `AGENTS.md` v13 → v14 (199L → 140L), `DELEGATION.md` v7 → v8 (128L → 95L),
+  `SESSION-END.md` v9 → v10 (93L → 51L); `TODO.md` updated for the repo re-sync.

@@ -1,128 +1,95 @@
-<!-- ai-docs: v7 — vendored file, do not edit here. Bump on every change to this file. -->
-# DELEGATION — running work on cheaper models
+<!-- ai-docs: v8 — vendored file, do not edit here. Bump on every change to this file. -->
+# DELEGATION — briefing and verifying subagents
 
-Companion to `AGENTS.md` §7. The parent orchestrates and does all the thinking; cheaper
-subagents do typing they cannot get wrong. No agent config file — spawn a general-purpose
-subagent with an explicit lower model and the brief below. It reads the same for one subagent
-or eight — assume other work is always in flight, because the parent's own edits count. The
-prompt, not the model, decides whether you get verified work or confident nonsense.
+Companion to `AGENTS.md` §7. `AGENTS.md` §7 sets *what* to delegate (everything outside the
+orchestrator's inline list); this file covers *how* to dispatch safely. No agent config file —
+spawn general-purpose with an explicit lower model and the right brief below. Assume other work
+is always in flight, because the parent's own edits count.
 
-## 1. The gate
+## 1. Two tracks
 
-Delegate work that is **tedious and certain**; size is not the criterion. Clearest wins:
-independent defects in disjoint files, backlog audits, bounded analysis run in the background.
-
-- [ ] Already diagnosed — no open design decisions.
-- [ ] Named files; no new dependencies, no public-contract change.
-- [ ] Acceptance is a command that exits 0.
-- [ ] Outside every *Boundaries* entry in `AGENTS.local.md`.
-
-Do **not** delegate: whole-tree sweeps that edit (a read-only fan-out is fine, see §4);
-anything needing a judgement you have not made yet; work with a dependency chain; docs for
-code changing at the same time — sequence those last.
+- **Read-only** (research, exploration, audits, reviews): small tier (mid for complex synthesis);
+  use the 4-line read-only brief (§3); write only to a scratch directory if needed; return
+  `Q|id|exact quote|where` + saved copy path.
+- **Edits & tests** (already-designed work, fixes, tests): mid tier (designed edits/tests) or
+  small tier (mechanical fixes); use the full brief (§3). Prerequisites: no open design
+  decisions, named files, a `VERIFY` command that exits 0, outside `AGENTS.local.md` *Boundaries*.
+  Do **not** delegate whole-tree editing sweeps or dependency chains; sequence docs last (or
+  require *do not introspect in-flight modules, mark dependent claims UNVERIFIED*, and reconcile).
 
 ## 2. Decide before dispatching
 
-**If the work were done well, could the result still conflict with a decision made elsewhere?**
-If yes, that is a parent decision — answer it in the brief. Three agents once each invented a
-different failure sentinel (`-1`, `None`, a narrowed `except`): each locally right, together
-worse. Partitioning by file cannot protect a decision that does not live in a file.
+- **Answer cross-file decisions upfront.** If well-done work could conflict with a choice elsewhere
+  (e.g., three agents inventing `-1`, `None`, and narrowed `except`), state the choice in the brief.
+- **Specify restriction shapes.** Agents default to denylists. Require "prefer an allowlist, fail
+  closed; any proposed denylist must show the alias that defeats it."
+- **Every file has one owner.** Map items → files; partition new files *by name* so workers don't
+  collide on creation. `conftest`/shared fixtures get one owner (*plain fixtures only, nothing
+  `autouse`*). Shared files (backlog, CHANGELOG, README, barrel `__init__.py`) belong to the
+  parent — collect verdicts and apply once using something that reports **unmatched** keys.
 
-**Specify the shape of a restriction.** Agents default to denylists because denylists are easy
-to write passing tests for. Say "prefer an allowlist, fail closed; if you propose a denylist,
-first show me the alias that defeats it."
+## 3. The briefs
 
-**Every file has exactly one owner.** Map items → files and confirm each is assigned — an item
-spanning four files with two assigned silently half-happens. Partition files that do not exist
-yet *by name*, or two workers create the same directory. `conftest` and shared fixtures get one
-owner, told *plain fixtures only, nothing `autouse`*. Anything several workers could reasonably
-touch — backlog, CHANGELOG, README, barrel `__init__.py` — belongs to the parent: collect
-verdicts, apply once, driven by something that reports **unmatched** keys, since a reworded
-entry otherwise fails closed and looks exactly like success.
+**Read-only brief:**
+```text
+GOAL     <one sentence>
+TARGET   <exact paths, URLs, or scope>
+OUTPUT   <exact format, e.g. Q|id|exact quote|where + saved copy path>
+DO NOT   edit, create, or delete repo files (write only to <scratch dir> if needed) or run git writes.
+```
 
-## 3. The brief
-
+**Full edit/batch brief:**
 ```text
 GOAL       <one sentence>
-CONTEXT    <repo path, language and tooling, plus one framing line — "this is a
-           library, not an application". That prevents whole classes of wrong fix.>
-FILES      <exact paths — the only files you may touch. Touch NOTHING else, and do
-           not "helpfully" fix a neighbouring file.>
-CHANGE     <precisely what to do. If two items interact, number them and say why the
-           order matters — otherwise they get done top-to-bottom by convenience.>
-VERIFY     <exact command(s). Run ONLY these — never the full suite or a repo-wide
-           type check: other work is in flight and will look like your failure.>
+CONTEXT    <repo path, language/tooling, plus framing line e.g. "library, not application">
+FILES      <exact paths — only files you may touch. Do not "helpfully" fix neighbours.>
+CHANGE     <exact change. Number interacting items and state why order matters.>
+VERIFY     <exact command(s). Run ONLY these — never full suite or repo-wide check: other work is in flight.>
 ACCEPT     <that command exits 0>
-CARVE-OUT  <helper> is called from files you do not own. Do not rename it, remove it,
-           or change its signature. (Say this even for private-looking helpers with no
-           local callers — those are exactly what gets deleted.)
-
+CARVE-OUT  <helper> is called outside FILES. Do not rename, remove, or change its signature.
 PROVE IT   Test the behaviour. Do not reason from the source.
-MAY BE WRONG  <name where: "items 2 and 4 may already be fixed in X">. Verify first
-           and report ALREADY DONE rather than re-doing it.
-DO NOT     redesign, refactor beyond the change, rename, add dependencies, touch any
-           file outside FILES, or run any git command. Do not edit TODO.md, MEMORY.md
-           or CHANGELOG — the parent updates those centrally from your report.
-INSTEAD    To check a test fails pre-fix, `cp` your file to the scratchpad and `cp` it
-           back. Never `git stash` / `checkout` / `restore` — there is uncommitted
-           work in this tree that is not yours.
+MAY BE WRONG  <name where: "items 2 and 4 may already be fixed in X">. Verify first; report ALREADY DONE.
+DO NOT     redesign, refactor beyond CHANGE, rename, add deps, touch outside FILES, run git, or
+           edit TODO.md/MEMORY.md/CHANGELOG (parent updates centrally).
+INSTEAD    To check pre-fix failure, `cp` your file to scratchpad and `cp` back. Never `git stash`/`checkout`/`restore`.
 ON FAILURE Retry ONCE if the cause is obviously mechanical. Otherwise stop.
 ```
 
-**"Don't do X" without "do Y instead" resolves to X.** When a brief forbids a category of
-command *and* asks for something whose obvious implementation is in that category, name the
-permitted mechanism — two agents reached for `git stash` in a shared tree for exactly this.
-
-Naming *where* the brief may be stale beats a generic "this may be wrong": it turns a
-judgement call into a lookup. Prime with a prior conclusion only as a **hypothesis to test,
-with an if-yes/if-no branch** — otherwise you get agreement instead of investigation.
-
-Docs written against code changing at the same time **will** be stale. Sequence docs last, or
-require *do not document in-flight modules, do not import or introspect them, mark dependent
-claims UNVERIFIED* — and budget a reconciliation pass.
+**"Don't do X" without "do Y instead" resolves to X** — always name the permitted mechanism (e.g.,
+`cp` instead of `git stash`). Name *where* a brief may be stale; prime prior conclusions only as
+**hypotheses to test with an if-yes/if-no branch**, or workers agree instead of investigating.
 
 ## 4. What comes back
 
 ```text
 - What changed, per item.
-- The FULL command output, verbatim. Never summarised.
+- FULL command output, verbatim (never summarised).
 - PASS or FAIL.
-- Per test: did you CONFIRM it fails pre-fix? List separately any test that does NOT
-  discriminate old from new behaviour, and why you kept it.
-- Anything you found but did NOT fix, with file:line.
+- Per test: confirmed failing pre-fix? List any non-discriminating test and why kept.
+- Anything found but NOT fixed, with file:line.
 - Anything in this brief that was WRONG.
-- Any doc or comment your change invalidates in a file you do not own.
+- Any doc/comment invalidated outside FILES.
 ```
 
-The last three catch the *parent's* mistakes and routinely yield as much as the per-item results.
-A paraphrased error is a failed delegation — re-request the real output. No report at all (a
-timeout, an empty reply, or one missing what the brief asked for) means the agent did not run:
-re-request once, then finish it inline (§5) or tell the human it is `not run`, never a pass or
-zero findings. For a from-scratch test file, also ask for a whole-file-revert result ("13 of 101
-pass against the old code"): one number proving the suite is not vacuous.
-
-**Research, not edits.** For a read-only fan-out over sources or files, FILES becomes "write
-only to this scratch directory", and the report is one line per claim — `Q|id|exact quote|where`
-— plus the path of the saved copy each quote came from. The parent matches every quote against
-that copy (`grep -F`, or a short script) and re-reads the ones it will cite; a quote that does
-not match is a failed delegation. A Claude Code subagent already has `AGENTS.md` and
-`AGENTS.local.md` loaded, and still cannot see this conversation.
+- A paraphrased error is a failed delegation — re-request the real output.
+- No report (timeout, empty, or off-brief reply) = `not run`: re-request once, then finish inline
+  (§5) or report `not run`, never pass or zero findings.
+- From-scratch test files must include a whole-file-revert result ("13 of 101 pass against old code").
+- **Research verification:** match every `Q|id|exact quote|where` against the saved copy (`grep -F`
+  or script) and re-read cited passages; a mismatch is a failed delegation. Note: subagents already
+  load `AGENTS.md` and `AGENTS.local.md`, not this chat.
 
 ## 5. The loop, and the parent's job afterwards
 
-1. Parent diagnoses and writes the brief.
-2. Subagent implements, runs `VERIFY`, returns raw output.
-3. **PASS → re-verify; do not accept the report.** Spot-checks have caught "already fixed"
-   items that were fixed for the wrong reason.
-4. **FAIL** → diagnose from the raw output, issue a corrected brief.
-5. **After two failed round trips, finish it inline.** Two failures mean the gate was wrong,
-   not the worker.
-6. **Nobody has run the full suite** — every worker verified only its own scope. Do one clean
-   run on the quiet tree, and check the seams: a module that was changed and something else
-   calls.
+1. Parent diagnoses/designs and writes the brief.
+2. Subagent executes, runs `VERIFY`, returns raw output.
+3. **PASS → re-verify; do not accept blindly.** Spot-check against files.
+4. **FAIL** → diagnose from raw output, issue a corrected brief.
+5. **After two failed round trips, finish inline.**
+6. **Run the clean full suite on the quiet tree** and check seams between modified modules.
 
 ## 6. Never delegate
 
-- Anything in `AGENTS.md` §1 that requires stopping to ask.
-- Any git write (§5). Absolute, at every tier.
-- Judgement about whether the work is *right* — only whether the command passed.
+- Anything in `AGENTS.md` §1 requiring stop-and-ask.
+- Any git write (`AGENTS.md` §5). Absolute, at every tier.
+- Judgement about whether the work is *right* — only whether `VERIFY` passed.

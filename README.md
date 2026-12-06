@@ -13,7 +13,7 @@ The two top directories name *install behavior*, not topic — that is the whole
 core/       VENDORED — copied byte-identical into every repo, refreshed on every sync,
             never hand-edited downstream. Only three files qualify:
   AGENTS.md         the universal rules
-  DELEGATION.md     how to run mechanical work on a cheaper model
+  DELEGATION.md     how to brief and verify delegated subagents
   SESSION-END.md    the wrap-up pass: what the session learned, and which doc gets it
 templates/  SEEDED — copied once if absent, then owned and edited by that repo
   AGENTS.local.md   repo-specific stack, commands, quirks
