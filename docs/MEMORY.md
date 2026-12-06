@@ -55,3 +55,12 @@ LIFECYCLE — entries older than 6 months, on sight: still true → re-date;
 - 2026-11-05 — A subagent spawned from a worktree session preloads the launch checkout's
   `AGENTS.md`, not the worktree's. Why it matters: reading a `core/AGENTS.md` change, it also sees
   the old rules.
+- 2026-12-06 — `scripts/check-doc-caps.sh` scans `MEMORY.md` for lines starting with `- ` even
+  inside HTML comments. Why it matters: template header rules using `- ` bullets fail fresh installs
+  as undated entries.
+- 2026-12-06 — Fixture tests running `git rev-parse` climb into the parent repo unless
+  `GIT_CEILING_DIRECTORIES` is exported. Why it matters: outside-git test cases silently run in
+  git mode without it.
+- 2026-12-06 — Claude Code slugs replace both `/` and `_` with `-` in
+  `~/.claude/projects/<slug>`. Why it matters: `install.sh` Check 7 only replaces `/`, missing
+  underscore repo dirs.

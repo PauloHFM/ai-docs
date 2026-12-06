@@ -1,8 +1,34 @@
 # ai-docs
 
 Single source of truth for how AI collaborates across repos. Context lives **visibly in each
-repo** — never in `.claude/` or other tool-specific folders — so any human or model sees the same
-picture.
+repo** — never hidden in `.claude/`, `.cursor/`, or tool-native memory — so any human or model
+sees the same picture.
+
+## What it gives you
+
+- **Tool-agnostic context:** works across Claude Code, Codex, Cursor, Copilot, and Antigravity
+  without vendor lock-in (`scripts/check-tool-paths.sh`).
+- **Orchestrator-first delegation:** frontier models think and decide; cheaper subagents research,
+  implement, and verify (`core/DELEGATION.md`).
+- **Anti-bloat caps & zero-dependency gates:** POSIX/bash pre-commit and CI hooks enforce doc
+  line/entry caps, relative links, freshness, Conventional Commits, and zero attribution.
+- **Clean workspaces:** visible gitignored `scratch/` for temporary scripts/files and opt-in
+  gitignored `docs/private/` for client/repo names.
+
+**Non-goals:** not an agent framework, orchestration runtime, or MCP server — just plain Markdown,
+git hooks, and a bash installer.
+
+## Quickstart
+
+```bash
+git clone https://github.com/PauloHFM/ai-docs.git   # or fork and tailor core/AGENTS.md
+./ai-docs/install.sh /path/to/your-repo --dry-run
+./ai-docs/install.sh /path/to/your-repo
+```
+
+Fill in `AGENTS.local.md` (start with **Commands**; see `templates/examples/AGENTS.local.python.md`),
+delete unused docs (record in *Deviations* — never leave placeholders), and run `pre-commit install`.
+Adopting into a repo that already has docs or tool rules? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
 
 ## What's here
 
@@ -19,6 +45,7 @@ templates/  SEEDED — copied once if absent, then owned by the repo:
   JOURNEYS.md  CONCEPTS.md  INVESTIGATION.md   OPT-IN, not seeded (copy by hand: ADR-014/021/022)
   pointer.md        stub a tool path may hold instead of context
   examples/         filled-in Python reference versions
+  private/          opt-in gitignored templates (names.example.txt, repos.example.txt)
 scripts/    check-doc-caps.sh, check-freshness.sh, check-links.sh, check-commit-msg.sh,
             check-private-names.sh, check-tool-paths.sh (vendored gates);
             check-stamps.sh, sync-all.sh (this repo only)
@@ -42,11 +69,13 @@ ADR-028). Other tools follow "Read both".
 Needs `git`, `bash`, and [`pre-commit`](https://pre-commit.com) (`brew install pre-commit`), which
 installs `shellcheck`, `yamllint`, and `gitleaks` automatically (no Docker hooks).
 
-Machine config (not repo files, ADR-015) lives in `~/.claude/settings.json`:
+Optional machine config (not repo files, ADR-015) lives in `~/.claude/settings.json`:
 ```json
 { "autoMemoryEnabled": false, "attribution": false }
 ```
-- `autoMemoryEnabled: false` stops Claude writing to `~/.claude/projects/` instead of `docs/MEMORY.md` (default: on).
+- `autoMemoryEnabled: false` *(optional)* stops Claude writing to `~/.claude/projects/` globally;
+  leave it on if you also work in non-`ai-docs` repos (`install.sh` Check 7 warns per-repo if
+  auto-memory files appear).
 - `attribution: false` drops commit/PR trailers (pre-v2.1.281: `{"commit": "", "pr": "", "sessionUrl": false}`; `check-commit-msg.sh` enforces §5 regardless).
 
 ## Keeping your own names out of the repo (opt-in)
@@ -64,9 +93,6 @@ staged files and commit messages locally.
 /path/to/ai-docs/install.sh /path/to/repo --check      # exit 1 on drift (stale vs MODIFIED)
 ```
 
-Fill in `AGENTS.local.md` (start with **Commands**; see `templates/examples/AGENTS.local.python.md`),
-delete unused docs (record in *Deviations* — never leave placeholders), and run `pre-commit install`.
-Adopting into a repo that already has docs or tool rules? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
 `install.sh` refreshes vendored files, seeds missing ones, leaves existing `README.md` alone, and
 prints **Checks** advisories (git root, missing hooks, non-pointer tool paths, shadowing `CLAUDE.md`,
 unignored `docs/private/` or `scratch/`, stale `all 7`, or per-repo Claude auto-memory files) without editing them.
@@ -80,6 +106,7 @@ enforces it), then sync all adopted repos listed in gitignored `docs/private/rep
 ./scripts/sync-all.sh           # refresh vendored files across all listed repos
 ```
 
-## The rules
+## The rules & worked example
 
-[core/AGENTS.md](core/AGENTS.md) is the single statement of the universal rules (never duplicated here).
+- [core/AGENTS.md](core/AGENTS.md) — single statement of the universal rules (never duplicated here).
+- [docs/DESIGN.md](docs/DESIGN.md) — 43 ADRs recording how the standard evolved.

@@ -10,15 +10,13 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
-- [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v16,
-      `SESSION-END.md` v10, `DELEGATION.md` v10, cap script v5, `check-freshness.sh` v1,
-      `check-links.sh` v2, `check-commit-msg.sh` v2, `check-private-names.sh` v2,
-      `check-tool-paths.sh` v3, and `docs/private/` + `scratch/` in `.gitignore`. The re-run seeds
-      `docs/REFERENCES.md` (fill its *This repo* part, ADR-020, and update `AGENTS.local.md`
-      `all 7` → `all 8`); where it warns of missing commit-msg, doc-links, private-names, or
-      tool-paths hooks, add them (ADR-026, ADR-036, ADR-037, ADR-039) and run `pre-commit install`
-      again; where it warns of a `CLAUDE.md`, fix it (ADR-024). Check each repo for a shadowing
-      `CLAUDE.md` first.
+- [ ] Finish downstream rollout for adopted repos (listed in `docs/private/ADOPTED.md`, already
+      synced locally to `AGENTS.md` v16, `DELEGATION.md` v10, `SESSION-END.md` v10,
+      `check-tool-paths.sh` v3, and `scratch/` in `.gitignore` via `scripts/sync-all.sh`): wire the
+      missing `tool-paths` (and any `private-names`) hooks, fix `all 7` → `all 8` where flagged,
+      run `pre-commit install`, and commit in each repo.
+- [ ] Fix `install.sh` Check 7 slug mapping to replace `_` as well as `/` with `-` so
+      underscore repo names match `~/.claude/projects/<slug>/memory`.
 
 ## Next
 
