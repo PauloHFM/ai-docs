@@ -1,4 +1,4 @@
-<!-- ai-docs: v9 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v10 — vendored file, do not edit here. Bump on every change to this file. -->
 # DELEGATION — briefing and verifying subagents
 
 Companion to `AGENTS.md` §7. `AGENTS.md` §7 sets *what* to delegate (everything outside the
@@ -34,7 +34,7 @@ is always in flight, because the parent's own edits count.
 **Read-only brief:**
 ```text
 GOAL     <one sentence>
-TARGET   <exact paths, URLs, or scope>
+TARGET   <exact paths, line ranges, URLs, or scope — do not roam outside TARGET>
 OUTPUT   <exact format, e.g. file:line | summary, or Q|id|exact quote|where + saved copy path>
 DO NOT   edit, create, or delete repo files (write only to scratch/ if needed) or run git writes.
 ```
@@ -44,6 +44,7 @@ DO NOT   edit, create, or delete repo files (write only to scratch/ if needed) o
 GOAL       <one sentence>
 CONTEXT    <repo path, language/tooling, plus framing line e.g. "library, not application">
 FILES      <exact paths — only files you may touch. Do not "helpfully" fix neighbours.>
+READ       <exact files/line ranges to inspect, if any — do not scan beyond READ + FILES>
 CHANGE     <exact change. Number interacting items and state why order matters.>
 VERIFY     <exact command(s). Run ONLY these — never full suite or repo-wide check: other work is in flight.>
 ACCEPT     <that command exits 0>
@@ -52,12 +53,13 @@ PROVE IT   Test the behaviour. Do not reason from the source.
 MAY BE WRONG  <name where: "items 2 and 4 may already be fixed in X">. Verify first; report ALREADY DONE.
 DO NOT     redesign, refactor beyond CHANGE, rename, add deps, touch outside FILES, run git, or
            edit TODO.md/MEMORY.md/CHANGELOG (parent updates centrally).
-INSTEAD    To check pre-fix failure: `mkdir -p scratch`, save pre-edit copy to `scratch/<unique>.orig`,
-           then swap `.orig`/`.new` to test. Never `git stash`/`checkout`/`restore`.
+INSTEAD    To check pre-fix failure: `mkdir -p scratch`, `cp` pre-edit to `scratch/<id>.orig`, edit,
+           `cp` edited to `.new`, restore `.orig` to test, then `cp` `.new` back. Never `git stash`/`checkout`/`restore`.
 ON FAILURE Retry ONCE if the cause is obviously mechanical. Otherwise stop.
 ```
 
-**"Don't do X" without "do Y instead" resolves to X** — always name the permitted mechanism (e.g.,
+Scope `READ` / `TARGET` tightly so subagents load only what the task needs instead of wandering the
+repo. **"Don't do X" without "do Y instead" resolves to X** — always name the permitted mechanism (e.g.,
 `cp` instead of `git stash`). Name *where* a brief may be stale; prime prior conclusions only as
 **hypotheses to test with an if-yes/if-no branch**, or workers agree instead of investigating.
 

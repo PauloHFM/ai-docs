@@ -11,7 +11,7 @@ Every item names a concrete outcome, not an area of concern.
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
 - [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v16,
-      `SESSION-END.md` v10, `DELEGATION.md` v9, cap script v5, `check-freshness.sh` v1,
+      `SESSION-END.md` v10, `DELEGATION.md` v10, cap script v5, `check-freshness.sh` v1,
       `check-links.sh` v2, `check-commit-msg.sh` v2, `check-private-names.sh` v2,
       `check-tool-paths.sh` v3, and `docs/private/` + `scratch/` in `.gitignore`. The re-run seeds
       `docs/REFERENCES.md` (fill its *This repo* part, ADR-020, and update `AGENTS.local.md`
@@ -29,12 +29,6 @@ Every item names a concrete outcome, not an area of concern.
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —
       promote to the core set with a cap taken from that file, or drop it. Promotion costs
       about three `AGENTS.md` lines; there is room (145/200).
-- [ ] Write the adoption guide for a repo that already has docs — `docs/ADOPTION.md`, linked
-      from README. The install is 30 seconds; the merge was the whole job, and the standard
-      currently covers it in one line ("merge by hand"). Recipe from the first adoption: README splits
-      into README + DESIGN + ARCHITECTURE, a plan file splits into TODO + FUTURE, hidden tool
-      files become pointers, work artifacts go to `docs/archive/` — moved, never deleted,
-      since a repo with no commits has no undo.
 - [ ] Run `install.sh --check` against every adopted repo once there is more than one, and
       decide whether it belongs in each repo's CI or stays a manual sync-time command.
 - [ ] Decide whether `AGENTS.local.md` should carry a stack-specific security checklist

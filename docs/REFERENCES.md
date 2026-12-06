@@ -80,6 +80,11 @@ than take the first match.
   (`generated` vs `verified`), `stale_after`, relative cross-links, `index.md` progressive
   disclosure, and Attested Computations. *Caution:* minor versions before 1.0 allow breaking
   changes; we adopt its principles, not the wire format.
+- [ICM Architect (`RinDig/icm-architect`)](https://github.com/RinDig/icm-architect) —
+  Interpretable Context Methodology (Van Clief & McDermott; read 2026-12-06): thin routing root,
+  explicit per-step input scoping (`READ`), 4-step *Restructure* migration, and zero-context
+  *Walk Test*. *Caution:* prose-only (no deterministic gates) and numbered folders suit linear
+  pipelines more than code repos; reviewed via web summaries (`api.github.com` returned 403).
 
 ## Decision records
 

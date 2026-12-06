@@ -1134,3 +1134,30 @@ an absent gitignored root or ignored as a file only as local-only inside git rep
   to `<repo>/scratch/`.
 - **Consequences:** `AGENTS.md` v16 (149L), `DELEGATION.md` v9 (97L), `check-tool-paths.sh` v3
   (+3 tests), `install.sh` (+4 `.gitignore`/Check 5 assertions); `TODO.md` updated for re-sync.
+
+## ADR-042 — Adopt ICM conceptual learnings (`docs/ADOPTION.md` and `READ` scoping)
+
+- **Date:** 2026-12-06
+- **Status:** Accepted (extends ADR-038 and ADR-040)
+- **Context:** `RinDig/icm-architect` (Interpretable Context Methodology, `docs/REFERENCES.md`)
+  was reviewed for patterns applicable without adding new templates or numbered-folder pipelines.
+  `docs/TODO.md` still lacked a merge guide (`docs/ADOPTION.md`) for existing repos, and
+  subagents had no explicit `READ` field to curb full-repo wandering (previous reads hit 746k–941k
+  tokens).
+- **Options considered:**
+  1. **Reference only in `docs/REFERENCES.md`.** con: leaves `docs/ADOPTION.md` open and subagent
+     context unscoped.
+  2. **Add `REFERENCES.md` entry, `docs/ADOPTION.md` (Restructure + Walk Test), and `READ` scoping
+     in `core/DELEGATION.md` v10.** pro: closes the adoption TODO and tightens subagent token
+     budgets with zero new templates / con: bumps `DELEGATION.md`.
+  3. **Option 2 + opt-in ICM pipeline template.** con: premature template before two repo
+     instances exist (ADR-021).
+- **Decision:** Option 2. `core/DELEGATION.md` v10 adds an optional `READ` scope line and
+  token-discipline rule. `docs/ADOPTION.md` (linked from `README.md`) captures the 4-step
+  *Restructure* + *Walk Test* flow for existing repos, closing `docs/TODO.md`'s adoption-guide
+  item. Numbered pipeline folders and `.claude/skills/` packaging stay rejected (ADR-000/013).
+- **Why:** Owner: *"no other templates, just conceptual learning from it. So option 2?"* In plain
+  words: keep the repo's template set lean and adopt only the architectural habits that cut
+  migration friction and token waste.
+- **Consequences:** `DELEGATION.md` v10 (99L); `docs/ADOPTION.md` created; `docs/TODO.md` re-sync
+  updated and adoption-guide item deleted.

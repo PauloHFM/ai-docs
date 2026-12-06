@@ -66,6 +66,7 @@ staged files and commit messages locally.
 
 Fill in `AGENTS.local.md` (start with **Commands**; see `templates/examples/AGENTS.local.python.md`),
 delete unused docs (record in *Deviations* — never leave placeholders), and run `pre-commit install`.
+Adopting into a repo that already has docs or tool rules? Follow [docs/ADOPTION.md](docs/ADOPTION.md).
 `install.sh` refreshes vendored files, seeds missing ones, leaves existing `README.md` alone, and
 prints **Checks** advisories (git root, missing hooks, non-pointer tool paths, shadowing `CLAUDE.md`,
 unignored `docs/private/` or `scratch/`, stale `all 7`, or per-repo Claude auto-memory files) without editing them.
