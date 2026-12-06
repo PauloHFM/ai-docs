@@ -1,0 +1,4 @@
+# Adopted repo paths for scripts/sync-all.sh (one per line, # comments ignored).
+# Copy to docs/private/repos.txt (gitignored).
+# ~/repos/my-service
+# /absolute/path/to/another-repo

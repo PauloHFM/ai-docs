@@ -10,12 +10,10 @@ Every item names a concrete outcome, not an area of concern.
 
 <!-- Everything below came out of the first real adoption (2026-08-16). -->
 
-- [ ] Open one PR to see the `doc caps` stamp step (ADR-025) run: it is PR-only, so it has never
-      run. `main` itself is green since the 2026-10-25 push.
 - [ ] Re-sync every adopted repo (the list is in `docs/private/ADOPTED.md`): `AGENTS.md` v15,
       `SESSION-END.md` v10, `DELEGATION.md` v8, cap script v5, `check-freshness.sh` v1,
       `check-links.sh` v2, `check-commit-msg.sh` v2, `check-private-names.sh` v2,
-      `check-tool-paths.sh` v1, and `docs/private/` in `.gitignore`. The re-run seeds
+      `check-tool-paths.sh` v2, and `docs/private/` in `.gitignore`. The re-run seeds
       `docs/REFERENCES.md` (fill its *This repo* part, ADR-020, and update `AGENTS.local.md`
       `all 7` → `all 8`); where it warns of missing commit-msg, doc-links, private-names, or
       tool-paths hooks, add them (ADR-026, ADR-036, ADR-037, ADR-039) and run `pre-commit install`
@@ -24,17 +22,13 @@ Every item names a concrete outcome, not an area of concern.
 
 ## Next
 
-- [ ] At five zero-context reads after `d04a074` (`git log --grep 'Zero-context read:'`, not
-      counting `not run` or `skipped`), put ADR-034's review to the owner: the new findings in
-      those commit bodies, then promote, delete, or five more.
-
 - [ ] Re-run `install.sh` against the first adopted repo once the advisories exist — it was
       adopted before them, so confirm they fire on a repo whose problems are already known.
 - [ ] Run the `SESSION-END.md` pass for a few real sessions and note what it *missed* — that list is the
       spec for the staleness check in `FUTURE.md` (ADR-011, option 2).
 - [ ] Pilot `JOURNEYS.md` in a new repo (ADR-014): write one real instance, then decide —
       promote to the core set with a cap taken from that file, or drop it. Promotion costs
-      about three `AGENTS.md` lines; there is room (190/200).
+      about three `AGENTS.md` lines; there is room (145/200).
 - [ ] Write the adoption guide for a repo that already has docs — `docs/ADOPTION.md`, linked
       from README. The install is 30 seconds; the merge was the whole job, and the standard
       currently covers it in one line ("merge by hand"). Recipe from the first adoption: README splits

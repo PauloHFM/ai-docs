@@ -29,7 +29,7 @@ done
 # 1b. behaviour: run a fast git-using suite with the variables pointing at a decoy repository. If the suite
 #     inherits them it writes into the decoy (index, commits) or fails; it must do neither.
 rm -rf "$TMP"; mkdir -p "$TMP"; git init -q --bare "$TMP/decoy.git"
-for s in test_check_stamps test_private_names test_tool_paths; do
+for s in test_check_stamps test_private_names test_tool_paths test_sync_all; do
   [ -f "$ROOT/tests/$s.sh" ] || continue
   out="$(GIT_DIR="$TMP/decoy.git" GIT_INDEX_FILE="$TMP/decoy.git/index" bash "$ROOT/tests/$s.sh" 2>&1)"; got=$?
   if [ "$got" -eq 0 ]; then ok "$s passes with GIT_DIR and GIT_INDEX_FILE set"

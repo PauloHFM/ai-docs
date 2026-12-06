@@ -1,25 +1,20 @@
 # AGENTS.local.md — repo-specific rules
 
-<!--
-Companion to the vendored AGENTS.md. This file is yours to edit; AGENTS.md is not.
-On conflict, THIS file wins.
-Cap: 150 lines. Commands must be copy-pasteable and actually work.
-Delete any section that doesn't apply — do not leave it empty with "N/A".
--->
+<!-- Repo-owned companion to AGENTS.md (wins on conflict). Cap: 150 lines. Delete unused sections. -->
 
 **Doc set:** all 8 <!-- or: minimal — see Deviations -->
 
 ## What this is
 
-<!-- 2-3 sentences. What the project does and who uses it. Not a feature list. -->
+<!-- 2-3 sentences: what it does and who uses it. -->
 
 ## Stack
 
-<!-- Language + version, framework, database, queue, deploy target. One line each. -->
+<!-- Language/version, framework, DB, queue, deploy target (one line each). -->
 
 ## Commands
 
-<!-- Also list sanctioned queries or verification scripts here; parameterize and run verbatim, never rewrite. -->
+<!-- Copy-pasteable commands; list sanctioned queries/scripts here to run verbatim. -->
 
 | Task | Command |
 |---|---|
@@ -36,20 +31,16 @@ Delete any section that doesn't apply — do not leave it empty with "N/A".
 
 ## Layout
 
-<!-- Only the directories an AI would guess wrong about. Not a full tree. -->
+<!-- Only directories an AI would guess wrong about. -->
 
 ## Conventions specific to this repo
 
-<!-- Deviations from the language's defaults. Import style, error handling, naming, DI
-     patterns. If it matches the ecosystem default, don't write it. -->
+<!-- Deviations from ecosystem defaults only. -->
 
 ## Boundaries — ask before touching
 
-<!-- Beyond the universal list in AGENTS.md §1. Files, services, or flows that are
-     fragile, legacy, compliance-bound, or owned by someone else. -->
+<!-- Fragile, legacy, compliance-bound, or externally owned paths beyond AGENTS.md §1. -->
 
 ## Deviations from the standard doc set
 
-<!-- Which of the 8 files this repo skips, and why. Example:
-     - No DESIGN.md — single-purpose script, no decisions worth defending.
--->
+<!-- Skipped docs from the 8 and why. -->

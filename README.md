@@ -1,147 +1,84 @@
 # ai-docs
 
-The single source of truth for how AI collaborates across all of my repos.
-
-Everything lives **visibly in each repo** — never in `.claude/` or another tool-specific
-folder. Any human and any model sees the same context.
+Single source of truth for how AI collaborates across repos. Context lives **visibly in each
+repo** — never in `.claude/` or other tool-specific folders — so any human or model sees the same
+picture.
 
 ## What's here
 
-The two top directories name *install behavior*, not topic — that is the whole layout:
+Top directories name *install behavior*, not topic:
 
 ```
-core/       VENDORED — copied byte-identical into every repo, refreshed on every sync,
-            never hand-edited downstream. Only three files qualify:
-  AGENTS.md         the universal rules
+core/       VENDORED — copied byte-identical into every repo, refreshed on sync, never edited downstream:
+  AGENTS.md         universal rules
   DELEGATION.md     how to brief and verify delegated subagents
-  SESSION-END.md    the wrap-up pass: what the session learned, and which doc gets it
-templates/  SEEDED — copied once if absent, then owned and edited by that repo
+  SESSION-END.md    wrap-up pass: what the session learned, and which doc gets it
+templates/  SEEDED — copied once if absent, then owned by the repo:
   AGENTS.local.md   repo-specific stack, commands, quirks
   README.md  ARCHITECTURE.md  DESIGN.md  MEMORY.md  TODO.md  FUTURE.md  REFERENCES.md
-  JOURNEYS.md       PILOT, not seeded — user journeys; copy into docs/ by hand (ADR-014)
-  CONCEPTS.md       OPT-IN, not seeded — the project's vocabulary; copy by hand (ADR-021)
-  INVESTIGATION.md  OPT-IN, not seeded — one dated, frozen file per question (ADR-022)
-  pointer.md        the stub a tool-specific path may hold instead of context
-  examples/         filled-in reference versions (Python)
-scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI)
-            check-freshness.sh — vendored too; stale-doc & Proposed-ADR report
-            check-links.sh — vendored too; relative Markdown link check (pre-commit + CI)
-            check-commit-msg.sh — vendored too; the commit-msg hook for AGENTS.md §5 (ADR-026)
-            check-private-names.sh — vendored too; keeps names listed in docs/private/names.txt
-              out of commits (ADR-031)
-            check-tool-paths.sh — vendored too; blocks tool-specific context commits (ADR-039)
-            check-stamps.sh — this repo only; fails a vendored file that changed without a new stamp
+  JOURNEYS.md  CONCEPTS.md  INVESTIGATION.md   OPT-IN, not seeded (copy by hand: ADR-014/021/022)
+  pointer.md        stub a tool path may hold instead of context
+  examples/         filled-in Python reference versions
+scripts/    check-doc-caps.sh, check-freshness.sh, check-links.sh, check-commit-msg.sh,
+            check-private-names.sh, check-tool-paths.sh (vendored gates);
+            check-stamps.sh, sync-all.sh (this repo only)
 tests/      one suite per script, plus test_install.sh and test_hygiene.sh
-install.sh  one-command adoption; re-run it to sync, --check to see drift
-docs/       THIS repo's own doc set — the instances, not the shippable copies
+install.sh  adopt or re-sync a repo (--dry-run, --check)
+docs/       THIS repo's own doc set (root AGENTS.md and docs/DELEGATION.md, SESSION-END.md symlink to core/)
 ```
-
-`DESIGN.md`, `MEMORY.md` and the rest aren't in `core/` because they'd be meaningless there:
-you ship a *template* for a decision record, never your own ADRs. Only the files that go out
-verbatim need a directory that says "do not edit here".
-
-At the root, `AGENTS.md` → `core/AGENTS.md`, and
-`docs/DELEGATION.md` and `docs/SESSION-END.md` → `../core/` are **symlinks**, not copies — it eats
-its own standard, and a symlink is the only way its copy cannot drift from what it ships.
-Consuming repos get real files.
 
 ## The split that makes this work
 
-| | |
+| File | Scope |
 |---|---|
-| `AGENTS.md` | Universal. Copied verbatim. **Never hand-edited in a project.** Updating it = updating it here and re-copying. |
+| `AGENTS.md` | Universal. Copied verbatim; **never hand-edited downstream.** |
 | `AGENTS.local.md` | Per-repo. Owned by the project. **Wins on conflict.** |
 
-Keeping the universal part byte-identical everywhere is what makes updates a file copy
-instead of a merge.
+Claude Code does not load `AGENTS.local.md` alone, so `AGENTS.md` imports it (`@AGENTS.local.md`,
+ADR-028). Other tools follow "Read both".
 
-Claude Code does not load `AGENTS.local.md` on its own, so `AGENTS.md` imports it
-(`@AGENTS.local.md`, line 5; ADR-028). Tools that don't expand imports still follow "Read both".
+## Requirements & Claude Code machine settings
 
-## Requirements
+Needs `git`, `bash`, and [`pre-commit`](https://pre-commit.com) (`brew install pre-commit`), which
+installs `shellcheck`, `yamllint`, and `gitleaks` automatically (no Docker hooks).
 
-`git`, `bash`, and [`pre-commit`](https://pre-commit.com) (`brew install pre-commit`).
-Nothing else: pre-commit installs each hook's own toolchain, so shellcheck, yamllint and
-gitleaks need no separate install. Hooks here avoid `language: docker_image` for that reason.
-
-## Two settings that live on your machine (Claude Code)
-
-Machine config, not repo files (ADR-015), so `install.sh` cannot set them. Merge into
-`~/.claude/settings.json`:
-
+Machine config (not repo files, ADR-015) lives in `~/.claude/settings.json`:
 ```json
 { "autoMemoryEnabled": false, "attribution": false }
 ```
-
-- `autoMemoryEnabled: false` stops Claude Code writing project notes under `~/.claude/projects/`,
-  outside the repo, which `AGENTS.md` §3 forbids. The default is on.
-- `attribution: false` removes the attribution lines from commits and PRs (v2.1.281+; older
-  versions reject `false` and skip the whole file — use `{"commit": "", "pr": "", "sessionUrl": false}`).
-  The commit-msg hook (ADR-026) is the check that does not depend on either.
+- `autoMemoryEnabled: false` stops Claude writing to `~/.claude/projects/` instead of `docs/MEMORY.md` (default: on).
+- `attribution: false` drops commit/PR trailers (pre-v2.1.281: `{"commit": "", "pr": "", "sessionUrl": false}`; `check-commit-msg.sh` enforces §5 regardless).
 
 ## Keeping your own names out of the repo (opt-in)
 
-A standard that is meant to be shown should not name your other repos, clients or machine. Decisions
-and their reasoning stay committed as the worked example; the private detail goes in a gitignored
-`docs/private/` (ADR-031). To use the pattern in a repo:
+Keep repo/client/people names and machine facts in gitignored `docs/private/` (ADR-031):
+`install.sh` adds `docs/private/` to `.gitignore` automatically; copy `templates/private/*`
+there, list names (including short forms) in `names.txt`, and `pre-commit install` enforces it on
+staged files and commit messages locally.
 
-1. `install.sh` already adds `docs/private/` to `.gitignore` (and warns if it is ever unignored).
-2. Copy `templates/private/*` into `docs/private/` and list your names in `names.txt`.
-3. `pre-commit install` — the seeded config already runs `scripts/check-private-names.sh` on staged
-   files and on the commit message. It passes whenever `names.txt` is absent.
-
-The list lives only on your machine, so a fresh clone or CI cannot run the check, and `--no-verify`
-skips it. List short forms as well as full names: the match is plain text.
-
-## Adopting this in a repo
+## Adopting and syncing repos
 
 ```bash
-/path/to/ai-docs/install.sh /path/to/repo
-/path/to/ai-docs/install.sh /path/to/repo --dry-run   # preview first
-/path/to/ai-docs/install.sh /path/to/repo --check     # drift only, writes nothing
+/path/to/ai-docs/install.sh /path/to/repo              # install or re-sync
+/path/to/ai-docs/install.sh /path/to/repo --dry-run    # preview first
+/path/to/ai-docs/install.sh /path/to/repo --check      # exit 1 on drift (stale vs MODIFIED)
 ```
 
-Then fill in `AGENTS.local.md` — the commands table first, it's what gets used every session.
-`templates/examples/AGENTS.local.python.md` is a filled-in reference worth reading first.
+Fill in `AGENTS.local.md` (start with **Commands**; see `templates/examples/AGENTS.local.python.md`),
+delete unused docs (record in *Deviations* — never leave placeholders), and run `pre-commit install`.
+`install.sh` refreshes vendored files, seeds missing ones, leaves existing `README.md` alone, and
+prints **Checks** advisories (git root, missing hooks, non-pointer tool paths, shadowing `CLAUDE.md`,
+unignored `docs/private/`, stale `all 7`, or per-repo Claude auto-memory files) without editing them.
 
-The script never commits, and never overwrites a file you own: `AGENTS.md` and the hook
-scripts are **vendored** (always refreshed), everything else is **seeded** (created only when
-absent). One `pre-commit install` then sets up both the commit gates and the commit-message check.
-An existing `README.md` is left alone and flagged for a manual merge.
-
-It also ends with **Checks** — the cases where the install succeeds but the standard is not
-actually in force, each found by a real adoption: no git repo (or a git root belonging to a
-parent directory, so commits land elsewhere), an existing `.pre-commit-config.yaml` with no
-caps hook, tool-specific context paths like `.github/copilot-instructions.md` that ADR-000
-says may hold a pointer but never context, and a `CLAUDE.md` in or above the repo, which makes
-Claude Code read it instead of `AGENTS.md` (ADR-024). Warnings only — it never edits them.
-
-**Only create the files the repo will actually use.** All 8 is the default direction, not a
-mandate; skipping one is fine if it's recorded under *Deviations* in `AGENTS.local.md`.
-An empty placeholder is worse than a missing file — it teaches everyone to stop opening files.
-
-## Updating the universal rules
-
-1. Edit `core/AGENTS.md` here, and **bump the version stamp on line 1**. Every vendored file
-   does this on every change; `scripts/check-stamps.sh` fails the commit if one forgets.
-2. Re-run `install.sh` against each adopted repo — it refreshes the vendored files and
-   leaves everything else untouched, so it is also the sync path.
-3. Nothing is lost — `--check` proves it before you sync.
-
-Check what version a repo is on, and whether anyone edited a file they shouldn't have:
+**Updating universal rules:** edit `core/` and bump line 1's stamp (`scripts/check-stamps.sh`
+enforces it), then sync all adopted repos listed in gitignored `docs/private/repos.txt`
+(`templates/private/repos.example.txt`):
 
 ```bash
-./install.sh /path/to/repo --check    # exits 1 on drift, so CI can run it
+./scripts/sync-all.sh --check   # check all repos for stale or MODIFIED drift
+./scripts/sync-all.sh           # refresh vendored files across all listed repos
 ```
-
-It separates two cases that look identical in a diff: **stale** (behind the source version —
-just sync) and **MODIFIED** (same version stamp, different bytes — someone hand-edited a
-vendored file, and syncing would silently destroy their work). Read that one before syncing.
-
-Step 2 is manual today. See [docs/FUTURE.md](docs/FUTURE.md).
 
 ## The rules
 
-[core/AGENTS.md](core/AGENTS.md) — one screen, and the only statement of them. It is not
-summarized here on purpose: a second copy is a second thing to keep true, and the one that
-gets read is never the one that got updated.
+[core/AGENTS.md](core/AGENTS.md) is the single statement of the universal rules (never duplicated here).

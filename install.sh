@@ -283,12 +283,10 @@ fi
 
 # 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.
 #    A path that already holds one is the fixed state, so warning about it trains people
-#    to ignore the check. Heuristic: symlink, or short and names AGENTS.md. Anything longer
-#    is carrying context of its own, whatever it claims. A directory passes only if every
-#    file in it does. .claude/worktrees/ is never scanned (ephemeral runtime workspace).
-is_pointer() {
-  [ -L "$1" ] || { grep -q 'AGENTS\.md' "$1" && [ "$(wc -l < "$1" | tr -d ' ')" -le 30 ]; }
-}
+#    to ignore the check. Reuses is_pointer_file() from scripts/check-tool-paths.sh.
+#    .claude/worktrees/ is never scanned (ephemeral runtime workspace).
+# shellcheck source=scripts/check-tool-paths.sh
+AI_DOCS_LIB=1 . "$SRC/scripts/check-tool-paths.sh"
 for p in .github/copilot-instructions.md .github/instructions .cursorrules .cursor/rules \
          .aider.conf.md .windsurfrules .windsurf/rules \
          .claude/memory .claude/plans .claude/rules .claude/agents .claude/commands \
@@ -296,11 +294,11 @@ for p in .github/copilot-instructions.md .github/instructions .cursorrules .curs
   [ -e "$TARGET/$p" ] || [ -L "$TARGET/$p" ] || continue
   if [ -d "$TARGET/$p" ] && [ ! -L "$TARGET/$p" ]; then
     context=0
-    while IFS= read -r f; do [ -z "$f" ] || is_pointer "$f" || context=1; done <<EOF
+    while IFS= read -r f; do [ -z "$f" ] || is_pointer_file "$f" || context=1; done <<EOF
 $(find "$TARGET/$p" \( -type f -o -type l \))
 EOF
     [ "$context" -eq 0 ] && continue           # every file is a pointer
-  elif is_pointer "$TARGET/$p"; then
+  elif is_pointer_file "$TARGET/$p"; then
     continue                                   # already a pointer
   fi
   warn "$p is a tool-specific context path (AGENTS.md §3)."

@@ -886,6 +886,9 @@ unconditionally on missing private-names hooks.
 
 ## ADR-034 — The pilot's pass mark counts only what the fresh reader adds
 
+> **Superseded in part by ADR-040:** pilot concluded at 7 reads; zero-context read stays local
+> for `core/` meaning changes only (mid-tier reader).
+
 - **Date:** 2026-11-04
 - **Status:** Accepted (supersedes ADR-033's last sentence, the promotion bar)
 - **Context:** ADR-033's bar, "promote to `core/AGENTS.md` if at least two led to a fix", was the
@@ -1080,3 +1083,27 @@ an absent gitignored root or ignored as a file only as local-only inside git rep
   repos while still surfacing existing memories to migrate.
 - **Consequences:** `AGENTS.md` v15 (145L), `check-tool-paths.sh` v1 (12 tests), `install.sh`
   (78 tests); `TODO.md` updated for the repo re-sync.
+
+## ADR-040 — Conclude zero-context read pilot (`core/` only), slim templates, and add fleet sync
+
+- **Date:** 2026-12-06
+- **Status:** Accepted (supersedes in part ADR-034's pilot scope and ADR-033's ADR-read trigger)
+- **Context:** ADR-034's 5-read pilot reached 7 reads (`6289c5f`..`6fa0b5f`, 2.21M tokens): 3 of
+  the first 5 mid-tier reads caught 17 new Blocker/Majors, while the last 3 `flash_lite`/routine
+  reads caught 0. Meanwhile `templates/` comments cost 9.4 KB at session start, `install.sh`
+  Check 3 duplicated `is_pointer_file()`, and syncing adopted repos stayed manual.
+- **Options considered:**
+  1. **Compression & housekeeping only.** con: keeps manual per-repo sync and Check 3 duplication.
+  2. **`scripts/sync-all.sh` + shared `is_pointer_file()` + slim `templates/` + conclude ADR-034.**
+  3. **Option 2 + doc-drift hook & reusable CI.** con: `workflow_call` still blocked (`TODO.md`).
+- **Decision:** Option 2, with ADR-034 kept **for `core/` meaning changes only** (mid-tier
+  reader, ~5 lines in `AGENTS.local.md`, not promoted to `core/`). Add `scripts/sync-all.sh`
+  (reading gitignored `docs/private/repos.txt` from `templates/private/repos.example.txt`), share
+  `is_pointer_file()` from `scripts/check-tool-paths.sh` v2 (`AI_DOCS_LIB=1`), trim template
+  comments/local docs, and delete completed `TODO.md`/`FUTURE.md` items.
+- **Why:** Owner: *"lets do 2, 034 for core only"*. In plain words: the read paid off on `core/`
+  rules with a mid-tier reviewer, not on small-tier checks or standalone ADRs; fleet sync and
+  lighter session-start templates cut ongoing friction across repos. Template headers shrank
+  232L → 161L (9,393B → 5,594B, −40%) with zero rules dropped.
+- **Consequences:** `check-tool-paths.sh` v2, `scripts/sync-all.sh` (13 tests), `AGENTS.local.md`
+  and `README.md` tightened; `core/` unchanged.

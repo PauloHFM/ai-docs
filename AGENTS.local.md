@@ -22,12 +22,13 @@ Markdown and POSIX-ish bash. No runtime, no dependencies, no build.
 | Link check | `scripts/check-links.sh` |
 | Tool-paths check | `scripts/check-tool-paths.sh` |
 | Stamp check | `scripts/check-stamps.sh [base-ref]` (staged vendored files against HEAD) |
-| Tests | `for t in tests/test_*.sh; do bash "$t"; done` (caps, freshness, links, tool-paths, install, stamps, commit-msg, private-names) |
+| Tests | `for t in tests/test_*.sh; do bash "$t"; done` (caps, freshness, links, tool-paths, install, stamps, commit-msg, private-names, sync-all) |
 | Sync check | `./install.sh <repo> --check` (drift only, writes nothing) |
+| Fleet sync | `./scripts/sync-all.sh [--check\|--dry-run]` (all repos in `docs/private/repos.txt`) |
 | Lint shell | `shellcheck scripts/*.sh tests/*.sh install.sh` |
 | Lint YAML | `yamllint .` |
 
-There is no coverage threshold or mutation testing: the only executable code is eight scripts,
+There is no coverage threshold or mutation testing: the only executable code is nine scripts,
 each covered by its own suite in `tests/`.
 
 ## Layout
@@ -41,7 +42,7 @@ templates/            starting points copied into consuming repos
   github-workflows/   CI to copy (not this repo's own CI)
 scripts/              check-doc-caps.sh, check-freshness.sh, check-links.sh,
                       check-commit-msg.sh, check-private-names.sh, check-tool-paths.sh (vendored);
-                      check-stamps.sh (here only)
+                      check-stamps.sh, sync-all.sh (here only)
 tests/                one suite per script, plus test_install.sh and test_hygiene.sh
 docs/private/         GITIGNORED: other repos' names, machine facts (ADR-031); never committed
 ```
@@ -68,26 +69,12 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
   stated in a line or two, it belongs in a template header instead.
 - **A trial worth keeping becomes `docs/investigations/YYYY-MM-DD-<topic>.md`**, from its
   `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
-- **Zero-context read before a commit (pilot, ADR-033, ADR-034).** Before proposing a commit
-  (`AGENTS.md` §5) that adds an ADR or changes what `core/` or an ADR says (a typo or a stamp
-  does not count). A small-tier session cannot spawn: its commit body says
-  `Zero-context read: skipped (small tier)`. Otherwise, in order:
-  1. Write your own findings, one `P|<severity>|<file:line>|<what>` line each, to a scratch file
-     outside the repo, where the reader cannot see it.
-  2. Spawn a fresh subagent one tier down: a reason to spawn beside those in `AGENTS.md` §7, and
-     the one exception to its "Brief it fully", since the brief never says what the text is
-     meant to say. Use the brief in `docs/investigations/2026-11-04-zero-context-review.md`, with
-     "Do not edit, create or delete files" replaced by "Create only your report, at <a second
-     scratch file>".
-  3. You judge what it finds. Match every quote and count from its report file, never by eye
-     (`DELEGATION.md` §4, "Research, not edits"). A paraphrase that misreads the text is a Major
-     against the text. Fix or decline each finding.
-  4. No report after one retry: write `Zero-context read: not run`. Never review it inline in its
-     place — that is a same-session review. Then stage and run the gates.
-  5. The commit body lists your `P|` lines, then each Blocker or Major (the reader's label) not
-     among them — same problem, same place — as `fixed` or `declined: <why>`. It ends
-     `Zero-context read: <found> found, <new> new Blocker/Major fixed, <tokens> reader tokens`,
-     `?` where the tool shows no count.
+- **Zero-context read before a `core/` change (ADR-040).** Only when changing what `core/` says
+  (not typos, stamps, or ADR-only commits; skip on small tier as `Zero-context read: skipped (small tier)`):
+  write `P|<sev>|<file:line>|<what>` lines to a scratch file outside the repo, spawn a fresh
+  **mid-tier** subagent with `docs/investigations/2026-11-04-zero-context-review.md`'s brief writing
+  only to a second scratch file, verify quotes/counts via `grep -F`, fix or decline each finding,
+  and end the commit body with `Zero-context read: <found> found, <new> new Blocker/Major fixed, <tokens> reader tokens`.
 
 ## Boundaries — ask before touching
 

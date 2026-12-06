@@ -1,19 +1,9 @@
 # REFERENCES — where to look first
 
 <!--
-WHERE TO LOOK BEFORE ASKING. AGENTS.md §6: on a doubt, the AI searches this file first and
-raises the doubt only when nothing here settles it — naming where it looked.
-
-ONE LINE PER SOURCE: `- [Title](url or repo path) — what it settles here.`
-  The second half is the point: it tells the AI which source to open for which question.
-  Official docs, specs, standards, the domain's authoritative sources, internal docs.
-  Not this repo's own doc set — the session read order already covers it.
-  Known weak spot? Add `*Caution:* what to verify` — dated numbers, simplifications, conflicts.
-
-ADD A SOURCE when one settled a doubt and is not listed yet. That is how the list stays useful.
-LINKS MOVE — list the URL a link lands on after redirects. Dead? Fix it or delete it, and
-  update the date below whenever you re-check.
-CAP — 50 entries. At the cap, delete what no longer settles anything.
+Search first on doubts (AGENTS.md §6). One line/source: `- [Title](url or path) — what it settles.`
+Skip this repo's own doc set. Add `*Caution:*` for weak spots; list resolved redirect URLs and
+update `Links checked:` when verified. Cap: 50 entries.
 -->
 
 Links checked: 2026-10-24

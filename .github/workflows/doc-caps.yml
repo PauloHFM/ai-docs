@@ -43,6 +43,8 @@ jobs:
         run: bash tests/test_private_names.sh
       - name: Tool-paths script test suite
         run: bash tests/test_tool_paths.sh
+      - name: Fleet sync script test suite
+        run: bash tests/test_sync_all.sh
       # Pull requests only: a push to main has no base to compare with. The local hook covers it.
       - name: Vendored files move their version stamp (ADR-025)
         if: github.event_name == 'pull_request'
