@@ -1,4 +1,4 @@
-<!-- ai-docs: v15 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v16 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -67,9 +67,13 @@ Root: `README.md`, `AGENTS.md`, `AGENTS.local.md`. `docs/`: the rest below, plus
   Route instead: gotchas → `docs/MEMORY.md`, decisions → `docs/DESIGN.md`, tasks →
   `docs/TODO.md`, ideas → `docs/FUTURE.md`, rules/prefs → `AGENTS.local.md`, private facts →
   `docs/private/`. Tool paths hold only a symlink or pointer (`scripts/check-tool-paths.sh`);
-  ephemeral runtime folders (e.g., git worktrees, temporary scratch) are fine.
+  ephemeral runtime folders (e.g., git worktrees) are fine.
 - **Private facts** (other repos' names, local paths, machine facts) go in gitignored
-  `docs/private/`; `docs/private/names.txt` is kept out of commits by `scripts/check-private-names.sh`.
+  `docs/private/`; names listed in `docs/private/names.txt` are kept out of commits by
+  `scripts/check-private-names.sh`.
+- **Temporary scripts and files** go in visible, gitignored `scratch/` at the repo root — never
+  in `/tmp`, `/private/`, hidden folders (`.tmp/`), or tool-native scratch dirs. Delete when done,
+  or promote verification scripts into tests (§2). Never stage or commit `scratch/`.
 - **Read order at session start:** `AGENTS.local.md` → `TODO.md` → `MEMORY.md`; others on demand
   (`ARCHITECTURE.md` before touching a boundary, `DESIGN.md` before reversing one).
 - **`AGENTS.local.md` missing or commands blank? Say so and ask** — never infer commands from

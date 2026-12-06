@@ -1,4 +1,4 @@
-<!-- ai-docs: v8 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v9 — vendored file, do not edit here. Bump on every change to this file. -->
 # DELEGATION — briefing and verifying subagents
 
 Companion to `AGENTS.md` §7. `AGENTS.md` §7 sets *what* to delegate (everything outside the
@@ -9,13 +9,14 @@ is always in flight, because the parent's own edits count.
 ## 1. Two tracks
 
 - **Read-only** (research, exploration, audits, reviews): small tier (mid for complex synthesis);
-  use the 4-line read-only brief (§3); write only to a scratch directory if needed; return
-  `Q|id|exact quote|where` + saved copy path.
+  use the 4-line read-only brief (§3); write only to `scratch/` if needed; return exact quotes
+  and `file:line` (or saved-copy path per `OUTPUT`).
 - **Edits & tests** (already-designed work, fixes, tests): mid tier (designed edits/tests) or
   small tier (mechanical fixes); use the full brief (§3). Prerequisites: no open design
-  decisions, named files, a `VERIFY` command that exits 0, outside `AGENTS.local.md` *Boundaries*.
-  Do **not** delegate whole-tree editing sweeps or dependency chains; sequence docs last (or
-  require *do not introspect in-flight modules, mark dependent claims UNVERIFIED*, and reconcile).
+  decisions, named files, a `VERIFY` command whose exit 0 defines done, outside `AGENTS.local.md`
+  *Boundaries*. Do **not** delegate whole-tree editing sweeps or dependency chains; sequence docs
+  last (or require *do not introspect in-flight modules, mark dependent claims UNVERIFIED*, and
+  reconcile).
 
 ## 2. Decide before dispatching
 
@@ -34,8 +35,8 @@ is always in flight, because the parent's own edits count.
 ```text
 GOAL     <one sentence>
 TARGET   <exact paths, URLs, or scope>
-OUTPUT   <exact format, e.g. Q|id|exact quote|where + saved copy path>
-DO NOT   edit, create, or delete repo files (write only to <scratch dir> if needed) or run git writes.
+OUTPUT   <exact format, e.g. file:line | summary, or Q|id|exact quote|where + saved copy path>
+DO NOT   edit, create, or delete repo files (write only to scratch/ if needed) or run git writes.
 ```
 
 **Full edit/batch brief:**
@@ -51,7 +52,8 @@ PROVE IT   Test the behaviour. Do not reason from the source.
 MAY BE WRONG  <name where: "items 2 and 4 may already be fixed in X">. Verify first; report ALREADY DONE.
 DO NOT     redesign, refactor beyond CHANGE, rename, add deps, touch outside FILES, run git, or
            edit TODO.md/MEMORY.md/CHANGELOG (parent updates centrally).
-INSTEAD    To check pre-fix failure, `cp` your file to scratchpad and `cp` back. Never `git stash`/`checkout`/`restore`.
+INSTEAD    To check pre-fix failure: `mkdir -p scratch`, save pre-edit copy to `scratch/<unique>.orig`,
+           then swap `.orig`/`.new` to test. Never `git stash`/`checkout`/`restore`.
 ON FAILURE Retry ONCE if the cause is obviously mechanical. Otherwise stop.
 ```
 

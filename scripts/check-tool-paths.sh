@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# ai-docs: v2 — vendored file, do not edit here. Bump on every change to this file.
-# Blocks durable context from being committed under tool-specific paths (AGENTS.md §3).
+# ai-docs: v3 — vendored file, do not edit here. Bump on every change to this file.
+# Blocks durable context from being committed under tool-specific paths, and staged/tracked
+# files under scratch/ (AGENTS.md §3). Untracked scratch/ files always pass.
 # Symlinks and short pointers (<=30 lines naming AGENTS.md) pass; .claude/worktrees/* are exempt.
 # Set AI_DOCS_LIB=1 before sourcing to reuse is_tool_path/is_pointer_content/is_pointer_file.
 
@@ -43,6 +44,9 @@ if [ "${AI_DOCS_LIB:-0}" != "1" ]; then
       [ -z "$line" ] && continue
       mode="${line%% *}"
       path="${line#*$'\t'}"
+      case "$path" in
+        scratch/*) bad "$path is inside scratch/ (AGENTS.md §3); temporary files must never be committed."; continue ;;
+      esac
       is_tool_path "$path" || continue
       [ "$mode" = "120000" ] && continue
       body="$(git show ":$path" 2>/dev/null || true)"

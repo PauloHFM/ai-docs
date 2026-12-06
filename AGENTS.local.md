@@ -71,9 +71,10 @@ repo's own lint gate too**; that is the intent, but check both hats before chang
   `TEMPLATE.md`. Concluded ones are frozen: new evidence goes in a new file that supersedes.
 - **Zero-context read before a `core/` change (ADR-040).** Only when changing what `core/` says
   (not typos, stamps, or ADR-only commits; skip on small tier as `Zero-context read: skipped (small tier)`):
-  write `P|<sev>|<file:line>|<what>` lines to a scratch file outside the repo, spawn a fresh
+  write `P|<sev>|<file:line>|<what>` lines to a tool-scratch file outside the repo (deliberate
+  exception to `AGENTS.md` §3's `scratch/` rule so the reader cannot inspect it), spawn a fresh
   **mid-tier** subagent with `docs/investigations/2026-11-04-zero-context-review.md`'s brief writing
-  only to a second scratch file, verify quotes/counts via `grep -F`, fix or decline each finding,
+  only to a second outside scratch file, verify quotes/counts via `grep -F`, fix or decline each finding,
   and end the commit body with `Zero-context read: <found> found, <new> new Blocker/Major fixed, <tokens> reader tokens`.
 
 ## Boundaries — ask before touching

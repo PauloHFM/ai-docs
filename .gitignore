@@ -15,3 +15,6 @@ tests/.tmp*/
 
 # things private to the owner: other repos' names, local paths, machine facts (ADR-031)
 docs/private/
+
+# temporary scripts and scratch files (AGENTS.md §3, ADR-041)
+scratch/

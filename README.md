@@ -52,7 +52,7 @@ Machine config (not repo files, ADR-015) lives in `~/.claude/settings.json`:
 ## Keeping your own names out of the repo (opt-in)
 
 Keep repo/client/people names and machine facts in gitignored `docs/private/` (ADR-031):
-`install.sh` adds `docs/private/` to `.gitignore` automatically; copy `templates/private/*`
+`install.sh` adds `docs/private/` and `scratch/` to `.gitignore` automatically; copy `templates/private/*`
 there, list names (including short forms) in `names.txt`, and `pre-commit install` enforces it on
 staged files and commit messages locally.
 
@@ -68,7 +68,7 @@ Fill in `AGENTS.local.md` (start with **Commands**; see `templates/examples/AGEN
 delete unused docs (record in *Deviations* — never leave placeholders), and run `pre-commit install`.
 `install.sh` refreshes vendored files, seeds missing ones, leaves existing `README.md` alone, and
 prints **Checks** advisories (git root, missing hooks, non-pointer tool paths, shadowing `CLAUDE.md`,
-unignored `docs/private/`, stale `all 7`, or per-repo Claude auto-memory files) without editing them.
+unignored `docs/private/` or `scratch/`, stale `all 7`, or per-repo Claude auto-memory files) without editing them.
 
 **Updating universal rules:** edit `core/` and bump line 1's stamp (`scripts/check-stamps.sh`
 enforces it), then sync all adopted repos listed in gitignored `docs/private/repos.txt`

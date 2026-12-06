@@ -99,6 +99,17 @@ setup_nogit; mkdir -p "$TMP/.claude/memory"
 printf 'real\n' > "$TMP/.claude/memory/x.md"
 check "outside git, .claude/memory/x.md fails" 1 ".claude/memory/x.md"
 
+setup_git; mkdir -p "$TMP/scratch"
+printf 'print(1)\n' > "$TMP/scratch/check.py"
+check "untracked scratch/check.py passes in git mode" 0
+
+git_ add -f scratch/check.py
+check "staged scratch/check.py fails in git mode" 1 "scratch/check.py"
+
+setup_nogit; mkdir -p "$TMP/scratch"
+printf 'print(1)\n' > "$TMP/scratch/check.py"
+check "outside git, scratch/check.py on disk passes" 0
+
 rm -rf "$TMP"
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

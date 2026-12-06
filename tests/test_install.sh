@@ -353,33 +353,38 @@ else ok "the user-level .claude/CLAUDE.md does not count"; fi
 # --- docs/private/ is added to .gitignore idempotently; Check 5 & Check 6 -----
 setup; git -C "$TMP/repo" init -q
 run_install "$TMP/repo"
-if [ -f "$TMP/repo/.gitignore" ] && grep -qx 'docs/private/' "$TMP/repo/.gitignore"; then
-  ok "install adds docs/private/ to .gitignore in a fresh repo"
+if [ -f "$TMP/repo/.gitignore" ] && grep -qx 'docs/private/' "$TMP/repo/.gitignore" \
+   && grep -qx 'scratch/' "$TMP/repo/.gitignore"; then
+  ok "install adds docs/private/ and scratch/ to .gitignore in a fresh repo"
 else
-  bad "install did not add docs/private/ to .gitignore"
+  bad "install did not add docs/private/ and scratch/ to .gitignore"
 fi
 
 setup; git -C "$TMP/repo" init -q; printf '*.log' > "$TMP/repo/.gitignore"
 run_install "$TMP/repo"
 run_install "$TMP/repo"
-if [ "$(grep -cx 'docs/private/' "$TMP/repo/.gitignore")" -eq 1 ] && grep -q '^\*\.log$' "$TMP/repo/.gitignore"; then
-  ok "appends docs/private/ cleanly without trailing newline and is idempotent"
+if [ "$(grep -cx 'docs/private/' "$TMP/repo/.gitignore")" -eq 1 ] \
+   && [ "$(grep -cx 'scratch/' "$TMP/repo/.gitignore")" -eq 1 ] \
+   && grep -q '^\*\.log$' "$TMP/repo/.gitignore"; then
+  ok "appends docs/private/ and scratch/ cleanly without trailing newline and is idempotent"
 else
   bad ".gitignore append failed or duplicated" "$(cat "$TMP/repo/.gitignore")"
 fi
 
-setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private" "$TMP/repo/scratch"
 run_install "$TMP/repo" --dry-run
 want_out "dry-run reports it would add docs/private/ and still warns if unignored" "would add docs/private/"
+want_out "dry-run reports it would add scratch/" "would add scratch/"
 want_out "warns when docs/private/ exists and is not gitignored" "docs/private/ exists but is not gitignored"
+want_out "warns when scratch/ exists and is not gitignored" "scratch/ exists but is not gitignored"
 if [ -e "$TMP/repo/.gitignore" ]; then bad "--dry-run created .gitignore"; else ok "--dry-run did not create .gitignore"; fi
 
-setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private"
+setup; git -C "$TMP/repo" init -q; mkdir -p "$TMP/repo/docs/private" "$TMP/repo/scratch"
 run_install "$TMP/repo"
 if grep -q "not gitignored" <<<"$out"; then
-  bad "warned about unignored docs/private/ after install added it to .gitignore"
+  bad "warned about unignored docs/private/ or scratch/ after install added them to .gitignore"
 else
-  ok "install makes docs/private/ gitignored so Check 5 passes"
+  ok "install makes docs/private/ and scratch/ gitignored so Check 5 passes"
 fi
 
 setup; git -C "$TMP/repo" init -q

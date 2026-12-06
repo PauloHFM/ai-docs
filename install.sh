@@ -142,23 +142,28 @@ else
   seed "$SRC/templates/README.md" "README.md"
 fi
 
-# Ensure docs/private/ is gitignored in every repo (ADR-037).
-if git -C "$TARGET" check-ignore -q docs/private/names.txt 2>/dev/null \
-   || { [ -f "$TARGET/.gitignore" ] && grep -Eq '^[[:space:]]*docs/private/?[[:space:]]*$' "$TARGET/.gitignore"; }; then
-  printf '  =  .gitignore (docs/private/ already ignored)\n'
-elif [ "$DRY" -eq 1 ]; then
-  printf '  +  .gitignore (would add docs/private/)\n'
-elif [ -f "$TARGET/.gitignore" ]; then
-  if [ -s "$TARGET/.gitignore" ] && [ -n "$(tail -c 1 "$TARGET/.gitignore")" ]; then
-    run printf '\ndocs/private/\n' >> "$TARGET/.gitignore"
+# Ensure docs/private/ and scratch/ are gitignored in every repo (ADR-037, ADR-041).
+ensure_gitignored() {
+  local dir="$1" probe="$2"
+  if git -C "$TARGET" check-ignore -q "$probe" 2>/dev/null \
+     || { [ -f "$TARGET/.gitignore" ] && grep -Eq "^[[:space:]]*${dir%/}/?[[:space:]]*$" "$TARGET/.gitignore"; }; then
+    printf '  =  .gitignore (%s already ignored)\n' "$dir"
+  elif [ "$DRY" -eq 1 ]; then
+    printf '  +  .gitignore (would add %s)\n' "$dir"
+  elif [ -f "$TARGET/.gitignore" ]; then
+    if [ -s "$TARGET/.gitignore" ] && [ -n "$(tail -c 1 "$TARGET/.gitignore")" ]; then
+      run printf '\n%s\n' "$dir" >> "$TARGET/.gitignore"
+    else
+      run printf '%s\n' "$dir" >> "$TARGET/.gitignore"
+    fi
+    printf '  ^  .gitignore (added %s)\n' "$dir"
   else
-    run printf 'docs/private/\n' >> "$TARGET/.gitignore"
+    run printf '%s\n' "$dir" > "$TARGET/.gitignore"
+    printf '  +  .gitignore (added %s)\n' "$dir"; seeded=$((seeded+1))
   fi
-  printf '  ^  .gitignore (added docs/private/)\n'
-else
-  run printf 'docs/private/\n' > "$TARGET/.gitignore"
-  printf '  +  .gitignore (added docs/private/)\n'; seeded=$((seeded+1))
-fi
+}
+ensure_gitignored "docs/private/" "docs/private/names.txt"
+ensure_gitignored "scratch/"      "scratch/probe.tmp"
 
 printf '\n%d vendored, %d created, %d left alone\n' "$vendored" "$seeded" "$kept"
 
@@ -340,13 +345,16 @@ if [ -n "$shadow" ]; then
   fi
 fi
 
-# 5. the private-notes pattern (docs/private/, ADR-031/ADR-037). Defense-in-depth check when the folder exists.
-if [ -d "$TARGET/docs/private" ]; then
-  if [ -n "$top" ] && ! git -C "$TARGET" check-ignore -q docs/private/names.txt 2>/dev/null; then
-    warn "docs/private/ exists but is not gitignored — its contents would be committed."
-    printf '     Add this line to .gitignore: docs/private/\n'
+# 5. gitignored private-notes and scratch dirs (ADR-031/ADR-037/ADR-041). Defense-in-depth when present.
+for pair in "docs/private|docs/private/names.txt" "scratch|scratch/probe.tmp"; do
+  dir="${pair%|*}"; probe="${pair#*|}"
+  if [ -d "$TARGET/$dir" ]; then
+    if [ -n "$top" ] && ! git -C "$TARGET" check-ignore -q "$probe" 2>/dev/null; then
+      warn "$dir/ exists but is not gitignored — its contents would be committed."
+      printf '     Add this line to .gitignore: %s/\n' "$dir"
+    fi
   fi
-fi
+done
 
 # 6. stale "all 7" doc-set header in AGENTS.local.md once REFERENCES.md is present (ADR-037).
 if [ -f "$TARGET/docs/REFERENCES.md" ] && [ -f "$TARGET/AGENTS.local.md" ] \

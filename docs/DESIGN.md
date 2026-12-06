@@ -1107,3 +1107,30 @@ an absent gitignored root or ignored as a file only as local-only inside git rep
   232L → 161L (9,393B → 5,594B, −40%) with zero rules dropped.
 - **Consequences:** `check-tool-paths.sh` v2, `scripts/sync-all.sh` (13 tests), `AGENTS.local.md`
   and `README.md` tightened; `core/` unchanged.
+
+## ADR-041 — Standardize visible, gitignored `scratch/` at the repo root
+
+- **Date:** 2026-12-06
+- **Status:** Accepted (extends ADR-037 and ADR-039)
+- **Context:** `AGENTS.md` §3 and `DELEGATION.md` allowed temporary scratch without naming a path,
+  so agents routed one-off scripts and outputs to `/tmp`, `/private/tmp`, or hidden tool dirs
+  (`~/.agent/scratch/`). No hook blocked staged scratch files or added a scratch dir to `.gitignore`.
+- **Options considered:**
+  1. **Rules-only (`AGENTS.md` + `DELEGATION.md`).** con: scratch files can be staged accidentally.
+  2. **Visible `scratch/` rule + auto-gitignore in `install.sh` + `check-tool-paths.sh` guard.**
+     pro: visible repo-root folder, auto-ignored everywhere, blocks commits without blocking work.
+  3. **Option 2 + auto-delete at session end + `PreToolUse` `/tmp` block.** con: deletes
+     unfinished inspection work; breaks ADR-000/ADR-013 and `mktemp` in test suites.
+- **Decision:** Option 2 using **`scratch/`** (zero Rails/Docker `tmp/` collisions; matches
+  `DELEGATION.md`). `AGENTS.md` v16 §3 and `DELEGATION.md` v9 require temporary scripts/files in
+  visible repo-root `scratch/` (delete when done or promote to tests). `install.sh` adds
+  `scratch/` alongside `docs/private/` via `ensure_gitignored()` and warns in Check 5 if present
+  and unignored. `scripts/check-tool-paths.sh` v3 rejects staged/tracked `scratch/*` while allowing
+  untracked files on disk.
+- **Why:** Owner: *"Lets now check how to make the agents always code temporary scripts and
+  temporary files inside a gitignored folder in the repo, not in /private/ not in hidden folder"*,
+  *"option 2 yes. always git ignore that in every repo"*, and *"okay lets do \"scratch\" then"*. In
+  a 4-scenario Flash trial, Baseline sent T1–T3 to hidden `~/.agent/scratch/`; the rule routed all
+  to `<repo>/scratch/`.
+- **Consequences:** `AGENTS.md` v16 (149L), `DELEGATION.md` v9 (97L), `check-tool-paths.sh` v3
+  (+3 tests), `install.sh` (+4 `.gitignore`/Check 5 assertions); `TODO.md` updated for re-sync.
