@@ -45,6 +45,13 @@ repos:
         language: script
         stages: [commit-msg]
 
+      - id: tool-paths
+        name: no tool-specific context files (AGENTS.md §3)
+        entry: scripts/check-tool-paths.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
   # --- example gates; replace with this repo's real commands (AGENTS.local.md) ---
   - repo: local
     hooks:

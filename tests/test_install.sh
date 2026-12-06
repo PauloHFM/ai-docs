@@ -16,6 +16,7 @@ pass=0; fail=0
 # Anything the installer walks upward from a fixture stops here, so a CLAUDE.md or a git
 # repo on the machine running the tests cannot change a result.
 export GIT_CEILING_DIRECTORIES="$ROOT/tests"
+export CLAUDE_PROJECTS_DIR="$TMP/claude-projects"
 
 setup() { rm -rf "$TMP"; mkdir -p "$TMP/repo"; }
 
@@ -51,17 +52,19 @@ for f in AGENTS.md AGENTS.local.md README.md docs/DELEGATION.md docs/DESIGN.md \
          docs/MEMORY.md docs/TODO.md docs/FUTURE.md docs/ARCHITECTURE.md docs/REFERENCES.md \
          docs/SESSION-END.md scripts/check-doc-caps.sh scripts/check-freshness.sh \
          scripts/check-links.sh scripts/check-commit-msg.sh \
-         scripts/check-private-names.sh .pre-commit-config.yaml .yamllint \
+         scripts/check-private-names.sh scripts/check-tool-paths.sh \
+         .pre-commit-config.yaml .yamllint \
          .github/workflows/doc-caps.yml; do
   [ -e "$TMP/repo/$f" ] || missing="$missing $f"
 done
 if [ -z "$missing" ]; then ok "install lands the full set"; else bad "missing:$missing"; fi
 if [ -x "$TMP/repo/scripts/check-doc-caps.sh" ] \
    && [ -x "$TMP/repo/scripts/check-freshness.sh" ] \
-   && [ -x "$TMP/repo/scripts/check-links.sh" ]; then
-  ok "cap, freshness, and link scripts are executable"
+   && [ -x "$TMP/repo/scripts/check-links.sh" ] \
+   && [ -x "$TMP/repo/scripts/check-tool-paths.sh" ]; then
+  ok "cap, freshness, link, and tool-paths scripts are executable"
 else
-  bad "one of cap/freshness/link scripts is not executable"
+  bad "one of cap/freshness/link/tool-paths scripts is not executable"
 fi
 # Claude Code does not load AGENTS.local.md by itself ("Not read"); AGENTS.md has to import it
 if grep -q '@AGENTS\.local\.md' "$TMP/repo/AGENTS.md"; then
@@ -76,11 +79,12 @@ else
 fi
 if grep -q 'entry: scripts/check-commit-msg.sh' "$TMP/repo/.pre-commit-config.yaml" \
    && grep -q 'entry: scripts/check-links.sh' "$TMP/repo/.pre-commit-config.yaml" \
+   && grep -q 'entry: scripts/check-tool-paths.sh' "$TMP/repo/.pre-commit-config.yaml" \
    && grep -q 'default_install_hook_types: \[pre-commit, commit-msg\]' "$TMP/repo/.pre-commit-config.yaml" \
    && grep -q '^default_stages: \[pre-commit\]' "$TMP/repo/.pre-commit-config.yaml"; then
-  ok "seeded pre-commit config runs commit-msg and doc-links, installs hook type, keeps gates off it"
+  ok "seeded pre-commit config runs commit-msg, doc-links, and tool-paths, installs hook type, keeps gates off it"
 else
-  bad "seeded pre-commit config lacks commit-msg or doc-links hook"
+  bad "seeded pre-commit config lacks commit-msg, doc-links, or tool-paths hook"
 fi
 if [ -x "$TMP/repo/scripts/check-private-names.sh" ] \
    && [ "$(grep -c 'entry: scripts/check-private-names.sh' "$TMP/repo/.pre-commit-config.yaml")" -eq 2 ]; then
@@ -225,6 +229,8 @@ want_out "warns when an existing pre-commit config lacks the doc-links hook" "no
 want_out "prints the doc-links hook snippet to paste" "entry: scripts/check-links.sh"
 want_out "warns when an existing pre-commit config lacks the private-names hook (even without docs/private/)" "no private-names hook"
 want_out "prints the private-names hook snippet" "entry: scripts/check-private-names.sh"
+want_out "warns when an existing pre-commit config lacks the tool-paths hook" "no tool-paths hook"
+want_out "prints the tool-paths hook snippet" "entry: scripts/check-tool-paths.sh"
 
 setup; git -C "$TMP/repo" init -q       # commit-msg hook present, default_stages missing
 printf 'repos:\n  - repo: local\n    hooks:\n      - id: commit-msg-rules\n        entry: scripts/check-commit-msg.sh\n' \
@@ -234,7 +240,7 @@ want_out "warns when a config with the commit-msg hook has no default_stages" "h
 
 setup; git -C "$TMP/repo" init -q       # config that already has the hook
 run_install "$TMP/repo"
-if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages\|no doc-links hook\|no private-names hook" <<<"$out"; then
+if grep -q "no doc-caps hook\|no commit-msg hook\|no default_stages\|no doc-links hook\|no private-names hook\|no tool-paths hook" <<<"$out"; then
   bad "warned about a seeded config that already has all hooks"
 else
   ok "no warning when the seeded config already has all hooks"
@@ -291,6 +297,20 @@ fi
 printf 'real rule\n' > "$TMP/repo/.cursor/rules/style.md"
 run_install "$TMP/repo"
 want_out "flags a tool directory with a real context file in it" "\.cursor/rules is a tool-specific"
+
+setup; git -C "$TMP/repo" init -q      # .claude/memory & .claude/plans flagged, .claude/worktrees exempt
+mkdir -p "$TMP/repo/.claude/memory" "$TMP/repo/.claude/plans" "$TMP/repo/.claude/worktrees/exp"
+printf 'gotcha\n' > "$TMP/repo/.claude/memory/note.md"
+printf 'plan\n' > "$TMP/repo/.claude/plans/p.md"
+printf 'branch\n' > "$TMP/repo/.claude/worktrees/exp/a.txt"
+run_install "$TMP/repo"
+want_out "flags .claude/memory context dir" "\.claude/memory is a tool-specific"
+want_out "flags .claude/plans context dir" "\.claude/plans is a tool-specific"
+if grep -q "\.claude/worktrees" <<<"$out"; then
+  bad "Check 3 flagged .claude/worktrees"
+else
+  ok "Check 3 ignores .claude/worktrees"
+fi
 
 # --- a CLAUDE.md in or above the target makes Claude Code skip AGENTS.md ----------
 # Claude Code reads AGENTS.md only when no CLAUDE.md or CLAUDE.local.md is in or above the
@@ -376,6 +396,23 @@ if grep -q 'still says "all 7"' <<<"$out"; then
   bad "Check 6 warned on all 8"
 else
   ok "Check 6 stays silent when AGENTS.local.md says all 8"
+fi
+
+# --- Check 7: per-repo Claude auto-memory directory -------------------------
+setup; git -C "$TMP/repo" init -q
+repo_real="$(cd "$TMP/repo" && pwd)"
+slug="${repo_real//\//-}"
+mkdir -p "$CLAUDE_PROJECTS_DIR/$slug/memory"
+printf 'stale claude memory\n' > "$CLAUDE_PROJECTS_DIR/$slug/memory/MEMORY.md"
+run_install "$TMP/repo"
+want_out "Check 7 warns when per-repo Claude auto-memory holds files" "holds Claude auto-memory files"
+
+rm -f "$CLAUDE_PROJECTS_DIR/$slug/memory/MEMORY.md"
+run_install "$TMP/repo"
+if grep -q "holds Claude auto-memory files" <<<"$out"; then
+  bad "Check 7 warned when per-repo Claude auto-memory dir is empty"
+else
+  ok "Check 7 stays silent when per-repo Claude auto-memory dir is empty"
 fi
 
 # --- guard rails -----------------------------------------------------------

@@ -21,6 +21,8 @@ jobs:
         run: bash scripts/check-doc-caps.sh
       - name: Relative doc links
         run: bash scripts/check-links.sh
+      - name: Tool-agnostic context paths
+        run: bash scripts/check-tool-paths.sh
       - name: Documentation freshness report
         run: bash scripts/check-freshness.sh
       - name: Cap-script test suite
@@ -39,6 +41,8 @@ jobs:
         run: bash tests/test_hygiene.sh
       - name: Private-names script test suite
         run: bash tests/test_private_names.sh
+      - name: Tool-paths script test suite
+        run: bash tests/test_tool_paths.sh
       # Pull requests only: a push to main has no base to compare with. The local hook covers it.
       - name: Vendored files move their version stamp (ADR-025)
         if: github.event_name == 'pull_request'

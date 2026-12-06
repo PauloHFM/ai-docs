@@ -29,6 +29,7 @@ scripts/    check-doc-caps.sh — vendored too; cap enforcement (pre-commit + CI
             check-commit-msg.sh — vendored too; the commit-msg hook for AGENTS.md §5 (ADR-026)
             check-private-names.sh — vendored too; keeps names listed in docs/private/names.txt
               out of commits (ADR-031)
+            check-tool-paths.sh — vendored too; blocks tool-specific context commits (ADR-039)
             check-stamps.sh — this repo only; fails a vendored file that changed without a new stamp
 tests/      one suite per script, plus test_install.sh and test_hygiene.sh
 install.sh  one-command adoption; re-run it to sync, --check to see drift

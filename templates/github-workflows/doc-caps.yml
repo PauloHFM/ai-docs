@@ -19,5 +19,7 @@ jobs:
         run: bash scripts/check-doc-caps.sh
       - name: Relative doc links
         run: bash scripts/check-links.sh
+      - name: Tool-agnostic context paths
+        run: bash scripts/check-tool-paths.sh
       - name: Documentation freshness report
         run: bash scripts/check-freshness.sh

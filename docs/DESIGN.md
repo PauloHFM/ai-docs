@@ -1049,3 +1049,34 @@ an absent gitignored root or ignored as a file only as local-only inside git rep
   pre-action split. Compression reduced `core/` from 420L (23,764B) to 286L (16,480B).
 - **Consequences:** `AGENTS.md` v13 → v14 (199L → 140L), `DELEGATION.md` v7 → v8 (128L → 95L),
   `SESSION-END.md` v9 → v10 (93L → 51L); `TODO.md` updated for the repo re-sync.
+
+## ADR-039 — Enforce tool-agnostic context while keeping worktrees and global auto-memory
+
+- **Date:** 2026-12-06
+- **Status:** Accepted (extends ADR-000, ADR-013, ADR-024, ADR-037)
+- **Context:** Agents kept writing memories into `~/.claude/projects/*/memory/` (7 files across
+  3 dirs on the owner's machine) and tool folders. `AGENTS.md` §3 banned `.claude/` without an
+  explicit routing override for preferences or an exemption for git worktrees, `install.sh` Check 3
+  skipped `.claude/` subdirs, and no pre-commit hook blocked committed tool-context files.
+- **Options considered:**
+  1. **Rules-only + disable global `autoMemoryEnabled`.** con: no gate stops tool-path commits.
+  2. **Explicit routing override + worktree exemption (`AGENTS.md` v15), `check-tool-paths.sh`
+     pre-commit/CI gate, and `install.sh` Check 3/Check 7 advisories.** pro: closes instruction,
+     install, and commit leaks without forcing global settings / con: one new vendored script.
+  3. **Option 2 + seed `.claude/settings.json` in repos.** con: reverses ADR-000/ADR-013.
+- **Decision:** Option 2, keeping global `autoMemoryEnabled` on as the owner asked. `AGENTS.md`
+  v15 §3 explicitly overrides built-in memory/plan/rule tools, routes gotchas/decisions/tasks/
+  ideas/prefs/private facts to `ai-docs`, and exempts ephemeral folders (git worktrees).
+  `scripts/check-tool-paths.sh` v1 blocks non-pointer `.claude/*` (except `.claude/worktrees/*`),
+  `.cursor/rules/*`, `.cursorrules`, `.codex/*`, `.gemini/*`, `.windsurf/rules/*`, `.windsurfrules`,
+  `.aider.conf.md`, and `.github/copilot-instructions.md` / `.github/instructions/*`.
+  `install.sh` extends Check 3 to `.claude/` context dirs, adds Check 2f (`tool-paths` hook), and
+  adds Check 7 warning only when per-repo Claude auto-memory files exist.
+- **Why:** Owner: *"worktrees is ok. but memories need to go to MEMORY.md... ai-docs serves for
+  NOT doing that. to be easy to go through different agents"* and *"lets do option 2... 1: let keep
+  it on. 2: yeah ok, lets bump, no problems"*. In a 4-scenario Flash trial against a simulated
+  tool prompt, Baseline had no destination for user preferences and blocked `.claude/worktrees/`;
+  v15 routed all 4 cleanly. Per-repo Check 7 avoids forcing global settings across non-`ai-docs`
+  repos while still surfacing existing memories to migrate.
+- **Consequences:** `AGENTS.md` v15 (145L), `check-tool-paths.sh` v1 (12 tests), `install.sh`
+  (78 tests); `TODO.md` updated for the repo re-sync.

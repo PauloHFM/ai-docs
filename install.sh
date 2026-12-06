@@ -25,7 +25,8 @@ scripts/check-doc-caps.sh|scripts/check-doc-caps.sh
 scripts/check-freshness.sh|scripts/check-freshness.sh
 scripts/check-links.sh|scripts/check-links.sh
 scripts/check-commit-msg.sh|scripts/check-commit-msg.sh
-scripts/check-private-names.sh|scripts/check-private-names.sh'
+scripts/check-private-names.sh|scripts/check-private-names.sh
+scripts/check-tool-paths.sh|scripts/check-tool-paths.sh'
 
 # version stamp from line 1 (line 2 after a shebang), empty for files that carry none
 stamp() { sed -n '1,2s/.*ai-docs: \([^ ]*\).*/\1/p' "$1" 2>/dev/null | head -n 1; }
@@ -263,21 +264,40 @@ SNIPPET
   printf '\n'
 fi
 
+# 2f. tool-paths hook: blocks durable context from being committed under tool-specific dirs.
+if [ -f "$pc" ] && ! grep -q 'check-tool-paths' "$pc"; then
+  warn ".pre-commit-config.yaml has no tool-paths hook — tool-local context commits will not be blocked."
+  printf '     Add to its repos: list:\n\n'
+  sed 's/^/       /' <<'SNIPPET'
+- repo: local
+  hooks:
+    - id: tool-paths
+      name: no tool-specific context files (AGENTS.md §3)
+      entry: scripts/check-tool-paths.sh
+      language: script
+      pass_filenames: false
+      always_run: true
+SNIPPET
+  printf '\n'
+fi
+
 # 3. tool-specific context files — ADR-000 says these may hold a pointer, never context.
 #    A path that already holds one is the fixed state, so warning about it trains people
-#    to ignore the check. Heuristic: short, and it names AGENTS.md. Anything longer is
-#    carrying context of its own, whatever it claims. A directory passes only if every
-#    file in it does.
+#    to ignore the check. Heuristic: symlink, or short and names AGENTS.md. Anything longer
+#    is carrying context of its own, whatever it claims. A directory passes only if every
+#    file in it does. .claude/worktrees/ is never scanned (ephemeral runtime workspace).
 is_pointer() {
-  grep -q 'AGENTS\.md' "$1" && [ "$(wc -l < "$1")" -le 30 ]
+  [ -L "$1" ] || { grep -q 'AGENTS\.md' "$1" && [ "$(wc -l < "$1" | tr -d ' ')" -le 30 ]; }
 }
-for p in .github/copilot-instructions.md .cursorrules .cursor/rules .aider.conf.md \
-         .windsurfrules; do
-  [ -e "$TARGET/$p" ] || continue
-  if [ -d "$TARGET/$p" ]; then
+for p in .github/copilot-instructions.md .github/instructions .cursorrules .cursor/rules \
+         .aider.conf.md .windsurfrules .windsurf/rules \
+         .claude/memory .claude/plans .claude/rules .claude/agents .claude/commands \
+         .codex .gemini; do
+  [ -e "$TARGET/$p" ] || [ -L "$TARGET/$p" ] || continue
+  if [ -d "$TARGET/$p" ] && [ ! -L "$TARGET/$p" ]; then
     context=0
     while IFS= read -r f; do [ -z "$f" ] || is_pointer "$f" || context=1; done <<EOF
-$(find "$TARGET/$p" -type f)
+$(find "$TARGET/$p" \( -type f -o -type l \))
 EOF
     [ "$context" -eq 0 ] && continue           # every file is a pointer
   elif is_pointer "$TARGET/$p"; then
@@ -335,6 +355,18 @@ if [ -f "$TARGET/docs/REFERENCES.md" ] && [ -f "$TARGET/AGENTS.local.md" ] \
    && grep -Eq '^\*\*Doc set:\*\*.*all 7\b' "$TARGET/AGENTS.local.md"; then
   warn "AGENTS.local.md still says \"all 7\" while docs/REFERENCES.md is in the doc set."
   printf '     Update its Doc set line to "all 8" and list docs/REFERENCES.md if it lists topic docs.\n'
+fi
+
+# 7. per-repo Claude Code auto-memory directory: remind to migrate durable notes to docs/.
+slug="${TARGET//\//-}"
+memdir="${CLAUDE_PROJECTS_DIR:-${HOME:-}/.claude/projects}/$slug/memory"
+if [ -d "$memdir" ]; then
+  memfiles="$(find "$memdir" -type f 2>/dev/null)"
+  if [ -n "$memfiles" ]; then
+    warn "$memdir holds Claude auto-memory files for this repo (AGENTS.md §3)."
+    printf '     Move durable gotchas into docs/MEMORY.md (or prefs into AGENTS.local.md),\n'
+    printf '     then remove them so every agent sees the same context.\n'
+  fi
 fi
 
 [ "$advisories" -eq 0 ] && printf '  =  nothing to flag\n'

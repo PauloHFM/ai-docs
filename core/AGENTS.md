@@ -1,4 +1,4 @@
-<!-- ai-docs: v14 — vendored file, do not edit here. Bump on every change to this file. -->
+<!-- ai-docs: v15 — vendored file, do not edit here. Bump on every change to this file. -->
 # AGENTS.md — How AI works in this project
 
 > **Vendored and universal — do not edit it here**; change it in `ai-docs`. Repo-specific
@@ -61,8 +61,13 @@ Root: `README.md`, `AGENTS.md`, `AGENTS.local.md`. `docs/`: the rest below, plus
 
 - **The 8 you own** are default, not a mandate: record skipped ones under *Deviations* in
   `AGENTS.local.md`. **Never create an empty placeholder.**
-- **All context lives visibly in the repo:** tool-specific paths (`.claude/`, `.cursor/`, etc.)
-  hold only a symlink or pointer — no tool-local memory or chat-only notes.
+- **Tool-agnostic context (overrides built-in agent tools):** never write durable context to
+  tool-native memory, plans, rules, or folders (e.g., `~/.claude/projects/*/memory/`,
+  `.claude/`, `.cursor/rules/`, agent memory/plan tools) so any agent can pick up the repo.
+  Route instead: gotchas → `docs/MEMORY.md`, decisions → `docs/DESIGN.md`, tasks →
+  `docs/TODO.md`, ideas → `docs/FUTURE.md`, rules/prefs → `AGENTS.local.md`, private facts →
+  `docs/private/`. Tool paths hold only a symlink or pointer (`scripts/check-tool-paths.sh`);
+  ephemeral runtime folders (e.g., git worktrees, temporary scratch) are fine.
 - **Private facts** (other repos' names, local paths, machine facts) go in gitignored
   `docs/private/`; `docs/private/names.txt` is kept out of commits by `scripts/check-private-names.sh`.
 - **Read order at session start:** `AGENTS.local.md` → `TODO.md` → `MEMORY.md`; others on demand
